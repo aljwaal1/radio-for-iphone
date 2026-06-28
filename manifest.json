@@ -1,10 +1,12 @@
 {
-  "name": "راديو الأردن",
-  "short_name": "راديو الأردن",
+  "name": "Radio Jordan Pro",
+  "short_name": "Radio Jordan",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#eef3f8",
-  "theme_color": "#102033",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#0f172a",
   "dir": "rtl",
   "lang": "ar",
   "icons": [

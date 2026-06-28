@@ -4,156 +4,61 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="راديو الأردن">
-<meta name="theme-color" content="#102033">
-<title>راديو الأردن</title>
+<meta name="apple-mobile-web-app-title" content="Radio Jordan Pro">
+<meta name="theme-color" content="#0f172a">
+<title>Radio Jordan Pro</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.svg">
-
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
-:root{--bg:#eef3f8;--card:#ffffff;--text:#102033;--muted:#6c7a89;--brand:#0f766e;--brand2:#14b8a6;--danger:#dc2626;--border:#dce6ef;--shadow:0 14px 35px rgba(15,35,55,.10);--radius:22px}
-*{box-sizing:border-box}
-body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:linear-gradient(180deg,#dff7f4 0,#eef3f8 35%,#f8fafc 100%);color:var(--text);min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-.hero{padding:54px 18px 16px;text-align:center}.logo{width:74px;height:74px;margin:auto;border-radius:26px;background:linear-gradient(145deg,var(--brand),var(--brand2));display:grid;place-items:center;color:white;font-size:34px;box-shadow:0 18px 35px rgba(15,118,110,.28)}
-h1{margin:12px 0 2px;font-size:27px;font-weight:900}.sub{margin:0;color:var(--muted);font-size:13px}
-.search{margin:18px auto 0;max-width:560px;display:flex;gap:8px;background:rgba(255,255,255,.85);border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
-.search input{flex:1;border:0;background:transparent;font-family:inherit;font-size:15px;outline:none;color:var(--text);padding:8px}.search button{border:0;background:var(--brand);color:white;border-radius:14px;padding:0 14px;font-family:inherit;font-weight:700}
-.tabs{display:flex;gap:9px;overflow-x:auto;padding:10px 16px 14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{white-space:nowrap;border:1px solid var(--border);background:rgba(255,255,255,.88);color:var(--muted);border-radius:999px;padding:8px 15px;font-family:inherit;font-size:13px;font-weight:700}.tab.active{background:var(--text);color:white;border-color:var(--text)}
-.status{margin:0 16px 12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.75);border:1px solid var(--border);font-size:13px;color:var(--muted);text-align:center}
-.grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0 16px;max-width:720px;margin:0 auto}
-.card{border:1px solid var(--border);background:rgba(255,255,255,.96);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:13px;min-height:88px;cursor:pointer;-webkit-tap-highlight-color:transparent}.card:active{transform:scale(.985)}
-.icon{width:54px;height:54px;border-radius:20px;background:linear-gradient(145deg,#ecfeff,#ccfbf1);display:grid;place-items:center;font-size:25px;flex:0 0 auto}.info{flex:1;min-width:0}.name{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{display:inline-block;margin-top:7px;background:#e6fffb;color:#0f766e;border:1px solid #b6f2e8;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800}.play{width:48px;height:48px;border:0;border-radius:50%;background:var(--brand);color:white;font-size:18px;box-shadow:0 12px 20px rgba(15,118,110,.25)}
-.card.playing{border-color:var(--brand);background:#f0fdfa}.card.playing .play{background:var(--danger)}
-.playerbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;background:#102033;color:white;border-radius:24px;padding:12px;display:none;align-items:center;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.24)}.playerbar.show{display:flex}
-.pulse{width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 8px rgba(34,197,94,.13);animation:pulse 1.2s infinite}@keyframes pulse{50%{transform:scale(.75);opacity:.7}}
-.np{flex:1;min-width:0}.np b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np span{display:block;font-size:11px;color:#b7c5d4}.stop{border:1px solid rgba(255,255,255,.25);background:transparent;color:white;border-radius:14px;padding:8px 13px;font-family:inherit}.empty{padding:30px 18px;text-align:center;color:var(--muted)}
-audio{display:none}@media(min-width:650px){.grid{grid-template-columns:1fr 1fr}}
+:root{--bg:#f5f7fb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--card:#fff;--shadow:0 18px 50px rgba(15,23,42,.10)}
+*{box-sizing:border-box}body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(circle at top right,#ccfbf1 0,#f5f7fb 38%,#fff 100%);color:var(--ink);min-height:100vh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.top{padding:52px 18px 16px;text-align:center}.appicon{width:82px;height:82px;margin:auto;border-radius:30px;background:linear-gradient(145deg,#0f766e,#14b8a6);display:grid;place-items:center;font-size:38px;color:white;box-shadow:0 22px 42px rgba(15,118,110,.28)}
+h1{font-size:28px;margin:12px 0 2px;font-weight:900}.sub{font-size:13px;color:var(--muted);margin:0}.tools{max-width:760px;margin:18px auto 0;display:grid;grid-template-columns:1fr auto;gap:9px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--shadow)}
+.tools input{border:0;background:transparent;outline:none;padding:10px 12px;font:inherit;color:var(--ink);min-width:0}.tools button{border:0;border-radius:16px;background:#0f172a;color:white;font:inherit;font-weight:800;padding:0 15px}
+.tabs{display:flex;gap:9px;overflow-x:auto;padding:10px 16px 14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{border:1px solid var(--line);background:rgba(255,255,255,.85);padding:8px 15px;border-radius:999px;white-space:nowrap;font:inherit;font-size:13px;font-weight:800;color:var(--muted)}.tab.active{background:#0f172a;color:white;border-color:#0f172a}
+.notice{max-width:760px;margin:0 auto 12px;padding:0 16px}.status{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-align:center;color:var(--muted);font-size:13px}
+.grid{max-width:760px;margin:0 auto;display:grid;gap:12px;padding:0 16px}.card{position:relative;overflow:hidden;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:26px;padding:15px;display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;box-shadow:var(--shadow);-webkit-tap-highlight-color:transparent}.card:before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--station,#0f766e)}
+.logo{width:58px;height:58px;border-radius:22px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#f8fafc,#e0f2fe);border:1px solid var(--line)}.name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chiprow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.chip{font-size:10px;border-radius:999px;padding:3px 8px;font-weight:900;background:#f1f5f9;color:#475569}.chip.live{background:#dcfce7;color:#15803d}.play{width:52px;height:52px;border:0;border-radius:50%;background:var(--station,#0f766e);color:white;font-size:18px;box-shadow:0 14px 24px rgba(15,23,42,.16)}
+.card.playing{background:#f0fdfa;border-color:#99f6e4}.card.playing .play{background:#dc2626}.fav{position:absolute;top:11px;left:12px;border:0;background:transparent;font-size:20px}
+.bar{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#0f172a;color:white;border-radius:28px;padding:12px;display:none;gap:12px;align-items:center;box-shadow:0 22px 60px rgba(0,0,0,.32)}.bar.show{display:flex}.wave{width:38px;height:38px;border-radius:16px;background:#14b8a6;display:flex;gap:3px;align-items:center;justify-content:center}.wave i{width:4px;height:14px;background:white;border-radius:4px;animation:w 1s infinite}.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}@keyframes w{50%{height:24px}}
+.now{flex:1;min-width:0}.now b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now span{font-size:11px;color:#cbd5e1}.bar button{font:inherit;border:1px solid rgba(255,255,255,.24);background:transparent;color:white;border-radius:16px;padding:8px 12px}.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+audio{display:none}@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}.card{min-height:120px;grid-template-columns:auto 1fr}.play{position:absolute;bottom:15px;left:15px}.fav{top:12px;left:14px}}
 </style>
 </head>
 <body>
-<section class="hero">
-  <div class="logo">📻</div>
-  <h1>راديو الأردن</h1>
-  <p class="sub">محطات مباشرة بتصميم خفيف للآيفون</p>
-  <div class="search">
-    <input id="q" placeholder="ابحث عن محطة..." oninput="render()">
-    <button onclick="reloadStations()">تحديث</button>
-  </div>
+<section class="top">
+  <div class="appicon">📻</div>
+  <h1>Radio Jordan Pro</h1>
+  <p class="sub">راديو أردني خفيف للآيفون · المفضلة · تشغيل بالخلفية</p>
+  <div class="tools"><input id="search" placeholder="ابحث: هلا، فن، الغد، البلد، Mood..." oninput="render()"><button onclick="refreshExternal()">تحديث</button></div>
 </section>
-
-<div class="tabs" id="tabs"></div>
-<div class="status" id="status">جاري تحميل المحطات المتاحة...</div>
-<main class="grid" id="grid"></main>
-
-<div class="playerbar" id="bar">
-  <div class="pulse"></div>
-  <div class="np"><b id="npName">—</b><span id="npMeta">يتم التشغيل الآن</span></div>
-  <button class="stop" onclick="stopRadio()">إيقاف</button>
-</div>
-
+<nav id="tabs" class="tabs"></nav>
+<div class="notice"><div id="status" class="status">جاهز للتشغيل. اختر محطة.</div></div>
+<main id="grid" class="grid"></main>
+<div id="bar" class="bar"><div class="wave"><i></i><i></i><i></i></div><div class="now"><b id="nowName">—</b><span id="nowMeta">بث مباشر</span></div><button onclick="stopRadio()">إيقاف</button></div>
 <audio id="player" preload="none" playsinline></audio>
-
+<script src="stations.js"></script>
 <script>
-const API = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/JO?hidebroken=true&order=clickcount&reverse=true&limit=80';
-const fallback = [
-  {name:'Jordan Radio', url:'https://stream.roya.tv:8012/stream', tags:'news jordan', codec:'MP3', bitrate:128},
-  {name:'Radio Hala', url:'https://stream.zeno.fm/oy2mkynkqfzuv', tags:'music jordan', codec:'MP3', bitrate:128},
-  {name:'Quran Radio Jordan', url:'https://stream.zeno.fm/p7b3cs8nqfzuv', tags:'quran islamic jordan', codec:'MP3', bitrate:128}
-];
-
-let stations = [], filteredCat = 'all', current = -1;
-const player = document.getElementById('player'), grid = document.getElementById('grid'), statusEl = document.getElementById('status');
-const cats = [['all','الكل'],['news','أخبار'],['quran','قرآن'],['music','موسيقى'],['talk','حواري'],['other','أخرى']];
-
-function cleanName(n){return (n || 'محطة راديو').replace(/\s+/g,' ').trim().slice(0,55)}
-function catOf(s){
-  const t = ((s.tags || '') + ' ' + (s.name || '')).toLowerCase();
-  if(/quran|islam|قرآن|اسلام/.test(t)) return 'quran';
-  if(/news|أخبار|اخبار/.test(t)) return 'news';
-  if(/music|hits|fm|موسيقى|اغاني/.test(t)) return 'music';
-  if(/talk|حوار/.test(t)) return 'talk';
-  return 'other';
-}
-function emoji(c){return c==='quran'?'🕌':c==='news'?'📰':c==='music'?'🎵':c==='talk'?'🎙️':'📻'}
-function buildTabs(){document.getElementById('tabs').innerHTML = cats.map(c => `<button class="tab ${c[0]===filteredCat?'active':''}" onclick="setCat('${c[0]}')">${c[1]}</button>`).join('')}
-function setCat(c){filteredCat = c; buildTabs(); render()}
-
-function render(){
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  let list = stations.filter(s => (filteredCat === 'all' || s.cat === filteredCat) && (!q || s.name.toLowerCase().includes(q)));
-  statusEl.textContent = list.length ? `تم العثور على ${list.length} محطة. اضغط على أي محطة للتشغيل.` : 'لا توجد محطات مطابقة.';
-  grid.innerHTML = list.length ? list.map(s => `
-    <article class="card ${s.i===current?'playing':''}" onclick="playRadio(${s.i})">
-      <div class="icon">${emoji(s.cat)}</div>
-      <div class="info">
-        <div class="name">${s.name}</div>
-        <div class="meta">${s.codec || 'Audio'} ${s.bitrate ? `· ${s.bitrate} kbps` : ''}</div>
-        <span class="badge">${cats.find(c => c[0]===s.cat)?.[1] || 'أخرى'}</span>
-      </div>
-      <button class="play" aria-label="تشغيل">${s.i===current?'■':'▶'}</button>
-    </article>`).join('') : '<div class="empty">جرّب زر التحديث أو غيّر البحث.</div>';
-}
-
-async function reloadStations(){
-  stopRadio(false);
-  statusEl.textContent = 'جاري فحص المحطات المباشرة...';
-  try{
-    const r = await fetch(API, {cache:'no-store'});
-    const data = await r.json();
-    stations = data.filter(x => x.url_resolved || x.url).map((x,i) => ({
-      i, name: cleanName(x.name), url: x.url_resolved || x.url, tags: x.tags || '',
-      codec: x.codec || 'Audio', bitrate: x.bitrate || '', cat: catOf(x)
-    }));
-    if(!stations.length) throw new Error('empty');
-  }catch(e){
-    stations = fallback.map((x,i) => ({...x, i, cat: catOf(x)}));
-    statusEl.textContent = 'تم استخدام قائمة احتياطية؛ بعض المحطات قد لا تعمل.';
-  }
-  buildTabs(); render();
-}
-
-async function playRadio(i){
-  if(current === i){stopRadio();return}
-  const s = stations[i]; current = i; render();
-  statusEl.textContent = 'جاري تشغيل ' + s.name + '...';
-  player.src = s.url; player.load();
-  try{
-    await player.play();
-    document.getElementById('bar').classList.add('show');
-    document.getElementById('npName').textContent = s.name;
-    document.getElementById('npMeta').textContent = (cats.find(c => c[0]===s.cat)?.[1] || 'راديو') + ' · بث مباشر';
-    statusEl.textContent = 'يتم التشغيل الآن: ' + s.name;
-    if('mediaSession' in navigator){
-      navigator.mediaSession.metadata = new MediaMetadata({title:s.name, artist:'راديو الأردن', album:'بث مباشر', artwork:[{src:'icon-192.svg', sizes:'192x192', type:'image/svg+xml'}]});
-      navigator.mediaSession.setActionHandler('pause', () => player.pause());
-      navigator.mediaSession.setActionHandler('play', () => player.play());
-      navigator.mediaSession.setActionHandler('stop', stopRadio);
-    }
-  }catch(e){
-    statusEl.textContent = 'تعذّر تشغيل هذه المحطة. جرّب محطة أخرى.';
-    current = -1; render();
-  }
-}
-
-function stopRadio(doRender = true){
-  player.pause(); player.removeAttribute('src'); player.load();
-  current = -1; document.getElementById('bar').classList.remove('show');
-  if(doRender) render();
-}
-
-player.addEventListener('error', () => {
-  statusEl.textContent = 'البث توقف أو غير متاح حالياً.';
-  current = -1; document.getElementById('bar').classList.remove('show'); render();
-});
-
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
-reloadStations();
+const API='https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/JO?hidebroken=true&order=clickcount&reverse=true&limit=60';
+const cats=[['all','الكل'],['favorites','المفضلة'],['news','أخبار'],['music','موسيقى'],['quran','قرآن'],['talk','حواري'],['other','أخرى']];
+const catName=Object.fromEntries(cats);let stations=[],activeCat='all',currentId=null,currentStreamIndex=0;
+const favorites=new Set(JSON.parse(localStorage.getItem('favStations')||'[]'));
+const player=document.getElementById('player'),grid=document.getElementById('grid'),statusEl=document.getElementById('status');
+function build(){stations=(window.RADIO_STATIONS||[]).map((s,i)=>({...s,i,source:'local',streams:(s.streams||[]).filter(Boolean)}));buildTabs();render()}
+function buildTabs(){document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="tab ${activeCat===c[0]?'active':''}" onclick="setCat('${c[0]}')">${c[1]}</button>`).join('')}
+function setCat(c){activeCat=c;buildTabs();render()}function saveFav(){localStorage.setItem('favStations',JSON.stringify([...favorites]))}
+function toggleFav(id,ev){ev.stopPropagation();favorites.has(id)?favorites.delete(id):favorites.add(id);saveFav();render()}
+function list(){const q=document.getElementById('search').value.trim().toLowerCase();return stations.filter(s=>{const favOk=activeCat!=='favorites'||favorites.has(s.id);const catOk=activeCat==='all'||activeCat==='favorites'||s.category===activeCat;const qOk=!q||(`${s.name} ${s.en||''} ${s.freq||''} ${s.city||''}`.toLowerCase().includes(q));return favOk&&catOk&&qOk})}
+function render(){const arr=list();statusEl.textContent=arr.length?`تظهر ${arr.length} محطة. اضغط للتشغيل.`:'لا توجد محطة مطابقة.';grid.innerHTML=arr.length?arr.map(s=>`<article class="card ${currentId===s.id?'playing':''}" style="--station:${s.color}" onclick="playStation('${s.id}')"><button class="fav" onclick="toggleFav('${s.id}',event)">${favorites.has(s.id)?'⭐':'☆'}</button><div class="logo">${s.emoji||'📻'}</div><div><div class="name">${s.name}</div><div class="meta">${s.freq||'بث مباشر'} · ${s.city||'الأردن'} · ${s.en||''}</div><div class="chiprow"><span class="chip">${catName[s.category]||'أخرى'}</span><span class="chip live">${s.streams.length>1?'روابط احتياطية':'بث مباشر'}</span>${s.source==='external'?'<span class="chip">خارجي</span>':''}</div></div><button class="play">${currentId===s.id?'■':'▶'}</button></article>`).join(''):'<div class="empty">لا توجد نتائج. جرّب البحث باسم آخر أو اضغط تحديث.</div>'}
+async function playStation(id){if(currentId===id){stopRadio();return}const s=stations.find(x=>x.id===id);if(!s)return;currentId=s.id;currentStreamIndex=0;render();await tryStream(s)}
+async function tryStream(s){if(currentStreamIndex>=s.streams.length){statusEl.textContent='تعذر تشغيل '+s.name+' — قد يكون رابط البث متوقفًا الآن.';currentId=null;document.getElementById('bar').classList.remove('show');render();return}player.src=s.streams[currentStreamIndex];player.load();statusEl.textContent='جاري تشغيل '+s.name+'...';try{await player.play();document.getElementById('bar').classList.add('show');document.getElementById('nowName').textContent=s.name;document.getElementById('nowMeta').textContent=(s.freq||'بث مباشر')+' · '+(catName[s.category]||'راديو');statusEl.textContent='يتم التشغيل الآن: '+s.name;localStorage.setItem('lastStation',s.id);if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.freq||'Radio Jordan Pro',album:'بث مباشر',artwork:[{src:'icon-192.svg',sizes:'192x192',type:'image/svg+xml'}]});navigator.mediaSession.setActionHandler('play',()=>player.play());navigator.mediaSession.setActionHandler('pause',()=>player.pause());navigator.mediaSession.setActionHandler('stop',stopRadio)}}catch(e){currentStreamIndex++;tryStream(s)}}
+function stopRadio(){player.pause();player.removeAttribute('src');player.load();currentId=null;document.getElementById('bar').classList.remove('show');render()}
+player.addEventListener('error',()=>{const s=stations.find(x=>x.id===currentId);if(s){currentStreamIndex++;tryStream(s)}})
+function categoryFromText(t){t=(t||'').toLowerCase();if(/quran|islam|قرآن/.test(t))return'quran';if(/news|اخبار|أخبار/.test(t))return'news';if(/talk|حوار/.test(t))return'talk';if(/music|fm|hits|اغاني/.test(t))return'music';return'other'}
+async function refreshExternal(){statusEl.textContent='جاري جلب محطات إضافية...';try{const r=await fetch(API,{cache:'no-store'});const data=await r.json();const extras=data.filter(x=>x.url_resolved||x.url).map((x,i)=>({id:'ext-'+i+'-'+String(x.stationuuid||i).slice(0,8),name:(x.name||'محطة').replace(/\s+/g,' ').trim().slice(0,55),en:x.name||'',freq:'بث عبر الإنترنت',city:'الأردن',category:categoryFromText((x.tags||'')+' '+(x.name||'')),emoji:'📡',color:'#475569',streams:[x.url_resolved||x.url],source:'external'}));const names=new Set(stations.map(s=>s.name.toLowerCase()));stations=[...stations,...extras.filter(e=>!names.has(e.name.toLowerCase()))];statusEl.textContent='تمت إضافة محطات خارجية عند توفرها.'}catch(e){statusEl.textContent='لم ينجح جلب المحطات الخارجية. القائمة الأساسية ما زالت تعمل.'}render()}
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+build();
 </script>
-</body>
-</html>
+</body></html>

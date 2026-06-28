@@ -1,15 +1,6 @@
-Radio Jordan Pro
+Radio Jordan Pro API
 
-الملفات:
-- index.html
-- stations.js
-- manifest.json
-- sw.js
-- icon-192.svg
-- icon-512.svg
-
-طريقة الرفع:
-افتح المجلد radio-jordan-pro وارفع الملفات الموجودة داخله إلى جذر مستودع GitHub Pages.
-
-تعديل المحطات:
-افتح stations.js وعدل روابط streams لأي محطة.
+- قائمة محطات ثابتة في stations.js
+- زر API يجلب محطات الأردن من Radio Browser
+- عند تشغيل أي محطة يجرب روابطها ثم يبحث عبر API عن بدائل
+- المحطة لا تظهر كأنها تعمل إلا إذا بدأ الصوت فعليًا

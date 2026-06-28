@@ -1,11 +1,10 @@
 {
-  "name": "Radio Jordan Pro",
+  "name": "Radio Jordan Pro API",
   "short_name": "Radio Jordan",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f5f7fb",
+  "background_color": "#f8fafc",
   "theme_color": "#0f172a",
   "dir": "rtl",
   "lang": "ar",

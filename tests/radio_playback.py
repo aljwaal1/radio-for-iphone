@@ -1,0 +1,108 @@
+"""End-to-end playback regression: python tests/radio_playback.py (Playwright + Chromium)."""
+import io
+import math
+import os
+from pathlib import Path
+import struct
+import wave
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = 'http://127.0.0.1:18744'
+
+def test():
+    tone = io.BytesIO()
+    with wave.open(tone, 'wb') as wav:
+        wav.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        wav.writeframes(b''.join(struct.pack('<h', int(500 * math.sin(i * .22))) for i in range(80000)))
+    with sync_playwright() as p:
+        executable = os.environ.get('CHROMIUM_EXECUTABLE', '/usr/bin/chromium')
+        browser = p.chromium.launch(executable_path=executable, args=['--no-sandbox'])
+        page = browser.new_page(viewport={'width': 320, 'height': 640}, service_workers='block')
+        page.add_init_script("""window.mediaActions = {};
+          window.media = {setActionHandler: (name, cb) => mediaActions[name] = cb};
+          Object.defineProperty(navigator, 'mediaSession', {value: window.media});
+          window.MediaMetadata = class { constructor(data) { Object.assign(this,data); } };
+          window.pendingDirectory = [];
+          window.fetch = () => new Promise(resolve => { pendingDirectory.push(resolve); });
+        """)
+        def route(req):
+            url = req.request.url
+            if url == ORIGIN + '/':
+                req.fulfill(path=ROOT/'index.html', content_type='text/html')
+            elif url == ORIGIN + '/stations.js':
+                req.fulfill(content_type='text/javascript', body="""window.RADIO_STATIONS = [
+                  {id:'lookup', name:'المحطة الأولى', queries:['first'],color:'#0f766e',streams:[]},
+                  {id:'local', name:'المحطة الثانية', freq:'102.1 FM', color:'#334155', streams:['/tone.wav']},
+                  {id:'fallback', name:'المحطة الثالثة', queries:['third'], color:'#334155',
+                   streams:['/invalid.wav','/tone.wav']}
+                ];""")
+            elif url == ORIGIN + '/tone.wav':
+                req.fulfill(body=tone.getvalue(), content_type='audio/wav')
+            elif url == ORIGIN + '/invalid.wav':
+                req.fulfill(body='not audio', content_type='audio/wav')
+            else:
+                req.abort()
+        page.route('**/*', route)
+        page.goto(ORIGIN + '/')
+        page.locator('.card').nth(0).locator('.play').click()
+        page.wait_for_function('pendingDirectory.length === 1')
+        # Legacy code will wrongly restore this canceled directory request.
+        page.locator('.card').nth(0).locator('.play').click()
+        page.evaluate("pendingDirectory.shift()({json: async () => [{url:'/tone.wav'}]})")
+        page.wait_for_timeout(400)
+        assert not page.locator('#bar').is_visible(), 'Canceled station became visible after slow API reply'
+        assert page.locator('#player').evaluate("(p) => p.paused && !p.getAttribute('src')"), 'Canceled stream resumed'
+        page.get_by_role('button', name='تشغيل المحطة الأولى').click()
+        page.wait_for_function('pendingDirectory.length === 1')
+        page.get_by_role('button', name='تشغيل المحطة الثانية').click()
+        page.wait_for_function("media.metadata?.title === 'المحطة الثانية' && !player.paused")
+        page.evaluate("pendingDirectory.shift()({json: async () => [{url:'/tone.wav'}]})")
+        page.wait_for_function("media.metadata?.title === 'المحطة الثانية' && !player.paused")
+        page.get_by_role('button', name='إيقاف', exact=True).click()
+        assert page.get_by_role('button', name='تشغيل المحطة الثانية').evaluate(
+            '(button) => document.activeElement === button')
+
+        page.get_by_role('button', name='تشغيل المحطة الثانية').click()
+        page.wait_for_function("media.metadata?.title === 'المحطة الثانية' && !player.paused")
+        assert page.locator('html').get_attribute('dir') == 'rtl'
+        assert page.evaluate('document.documentElement.scrollWidth === 320')
+        assert page.locator('#nowMeta').inner_text().startswith('102.1')
+        page.evaluate('mediaActions.pause()')
+        page.wait_for_function("media.playbackState === 'paused' && player.paused")
+        assert page.get_by_role('button', name='استئناف').is_visible()
+        page.get_by_role('button', name='استئناف').click()
+        page.wait_for_function("media.playbackState === 'playing' && !player.paused")
+        page.evaluate('mediaActions.stop()')
+        page.wait_for_function("media.metadata === null && media.playbackState === 'none'")
+        assert page.locator('#player').evaluate("(p) => p.paused && !p.getAttribute('src')")
+        page.evaluate('''(() => {
+          const play = player.play.bind(player);
+          player.play = () => {
+            player.play = play;
+            return Promise.reject(new DOMException('Tap required', 'NotAllowedError'));
+          };
+        })()''')
+        page.get_by_role('button', name='تشغيل المحطة الثانية').click()
+        page.wait_for_function("media.playbackState === 'paused' && player.paused")
+        assert 'اضغط استئناف' in page.get_by_role('status').inner_text()
+        page.get_by_role('button', name='استئناف').click()
+        page.wait_for_function("media.playbackState === 'playing' && !player.paused")
+        page.evaluate('mediaActions.stop()')
+        page.get_by_role('button', name='تشغيل المحطة الثالثة').click()
+        page.wait_for_function("media.metadata?.title === 'المحطة الثالثة' && !player.paused")
+        assert page.locator('#player').evaluate("(player) => player.currentSrc.endsWith('/tone.wav')")
+        for control in page.locator('#bar button').all():
+            bounds = control.bounding_box()
+            assert bounds and bounds['height'] >= 44
+            assert bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= 320
+
+        assert page.evaluate('pendingDirectory.length === 0'), 'Known fallback should precede API'
+        print('PASS: stale request canceled; known and next streams play; media pause/resume/stop; 320px RTL')
+        if os.environ.get('RADIO_SCREENSHOT'):
+            page.screenshot(path=os.environ['RADIO_SCREENSHOT'])
+        browser.close()
+
+if __name__ == '__main__':
+    test()

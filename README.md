@@ -26,3 +26,11 @@
 - `python -m unittest discover -s tests -p 'test_*.py'` يتطلب FFmpeg/ffprobe.
 - `python scripts/refresh_streams.py --dry-run` يجلب عينات محدودة من المصدر.
 - `python tests/radio_playback.py` يختبر صوتًا حقيقيًا مُولّدًا محليًا في Chromium (Playwright؛ اضبط `CHROMIUM_EXECUTABLE` إذا لزم).
+
+
+### سجل الاستماع
+يعرض «استمعت مؤخرًا» آخر 8 محطات بدأ صوتها بنجاح، من الأحدث للأقدم،
+دون تكرار أو تشغيل تلقائي. السجل محلي ويمكن مسحه من التبويب دون إيقاف
+البث الحالي أو المساس بالمفضلة. يعمل حفظ السجل ما دام المتصفح يسمح بالتخزين.
+
+اختبار السجل: `python tests/recent_browser.py` (Playwright).

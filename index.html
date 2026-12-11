@@ -31,7 +31,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 .search input{min-width:0;min-height:44px;font-size:16px}
 .search button{min-height:44px;padding-inline:10px;font-size:13px}
 .search button:disabled{opacity:.65}
-.tab{min-height:44px;color:#334155}.status div,.sub,.empty,.meta{color:#475569}
+.recentTools{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:0 auto 12px;width:calc(100% - 32px);max-width:788px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#334155;font-size:13px}.recentTools[hidden]{display:none}.recentTools button{min-height:44px;padding:5px 10px;border:1px solid #94a3b8;border-radius:10px;color:#0f172a;background:#f8fafc;font:inherit}.recentTools button:disabled{opacity:.55}.tab{min-height:44px;color:#334155}.status div,.sub,.empty,.meta{color:#475569}
 .grid{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .card{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;min-height:92px;border-radius:20px;padding:10px 12px}
 .station-info{min-width:0}.station-actions{display:flex;align-items:center;gap:3px}
@@ -54,6 +54,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 </header>
 <nav id="tabs" class="tabs" aria-label="تصفية المحطات"></nav>
 <section class="status"><div id="status" role="status" aria-atomic="true">اختر محطة للاستماع المباشر.</div></section>
+<section id="recentTools" class="recentTools" aria-label="سجل الاستماع" hidden><span>آخر 8 محطات شغّلتها. السجل على هذا الجهاز فقط.</span><button id="clearRecent" type="button">مسح السجل</button></section>
 <main id="grid" class="grid"></main>
 <section id="bar" class="bar" aria-label="مشغّل الراديو">
   <div class="pulse" aria-hidden="true">▶</div>
@@ -69,10 +70,14 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 <script src="catalog.js"></script>
 <script>
 const RB='https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=15&order=clickcount&reverse=true&name=';
-const cats=[['all','الكل'],['favorites','المفضلة'],['music','موسيقى'],['news','أخبار'],['talk','حواري'],['quran','قرآن']];
+const cats=[['all','الكل'],['favorites','المفضلة'],['recent','استمعت مؤخرًا'],['music','موسيقى'],['news','أخبار'],['talk','حواري'],['quran','قرآن']];
 const catName=Object.fromEntries(cats);
 const stations=(window.RADIO_STATIONS||[]).map(s=>({...s,status:'unknown'}));
 let active='all', playback=null;
+const HISTORY_KEY='recentRadioV1', HISTORY_LIMIT=8;
+const stationById=new Map(stations.map(station=>[station.id,station]));
+let recent=[...new Set(readStorage(HISTORY_KEY,[]).filter(id=>stationById.has(id)))].slice(0,HISTORY_LIMIT);
+const recentTools=document.getElementById('recentTools'), clearRecent=document.getElementById('clearRecent');
 const fav=new Set(readStorage('favRadio',[]).filter(item=>typeof item==='string'));
 const player=document.getElementById('player'),grid=document.getElementById('grid'),statusEl=document.getElementById('status');
 const refreshButton=document.getElementById('refreshLinks');
@@ -110,9 +115,31 @@ function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);
   updateBarFavorite();
   render();
 }
+function persistRecent(){
+  try{
+    if(recent.length)localStorage.setItem(HISTORY_KEY,JSON.stringify(recent));
+    else localStorage.removeItem(HISTORY_KEY);
+    return true;
+  }catch(_){return false;}
+}
+function rememberPlayback(run){
+  if(run.remembered)return;
+  run.remembered=true;
+  const id=run.station.id;
+  recent=[id,...recent.filter(item=>item!==id)].slice(0,HISTORY_LIMIT);
+  persistRecent();
+}
+clearRecent.addEventListener('click',()=>{
+  recent=[];
+  const persisted=persistRecent();
+  render();
+  document.querySelector('.tab.active')?.focus({preventScroll:true});
+  statusEl.textContent=persisted?'مُسح سجل الاستماع من هذا الجهاز.':'مُسح سجل الجلسة؛ تعذّر تعديل نسخة التخزين المحلية.';
+});
 function filtered(){
   const query=normalize(document.getElementById('q').value).split(' ').filter(Boolean);
-  return stations.filter(s=>(active==='all'||(active==='favorites'?fav.has(s.id):s.category===active)) &&
+  const pool=active==='recent'?recent.map(id=>stationById.get(id)):stations;
+  return pool.filter(s=>(active==='all'||active==='recent'||(active==='favorites'?fav.has(s.id):s.category===active)) &&
     query.every(word=>normalize([s.name,s.en,s.freq,...(s.queries||[])].join(' ')).includes(word)));
 }
 function element(tag,klass,text){
@@ -124,10 +151,12 @@ function render(){
   const current=document.activeElement;
   const focusId=current?.dataset.station,focusRole=current?.className;
   const arr=filtered();
+  recentTools.hidden=active!=='recent';
+  clearRecent.disabled=!recent.length;
   grid.replaceChildren();
   if(!arr.length){
     grid.append(element('div','empty',active==='favorites'&&!document.getElementById('q').value.trim()
-      ?'لم تضف أي محطة بعد. اضغط النجمة بجانب محطتك المفضلة.':'لا توجد نتائج. جرّب اسمًا أو ترددًا آخر.'));
+      ?'لم تضف أي محطة بعد. اضغط النجمة بجانب محطتك المفضلة.':active==='recent'&&!recent.length?'لا توجد محطات في سجل الاستماع. شغّل محطة لتظهر هنا.':'لا توجد نتائج. جرّب اسمًا أو ترددًا آخر.'));
   }
   for(const s of arr){
     const run=playback?.station.id===s.id?playback:null;
@@ -351,6 +380,7 @@ async function resumeStream(run){
   run.phase='playing';
   run.hasOpened=true;
   run.station.status='ok';
+  rememberPlayback(run);
   setMediaMetadata(run.station);
   updatePlayer('يتم التشغيل الآن: '+run.station.name);
 }

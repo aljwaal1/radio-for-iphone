@@ -24,7 +24,9 @@ def test():
         executable = os.environ.get('CHROMIUM_EXECUTABLE')
         engine = os.environ.get('RADIO_ENGINE', 'chromium')
         browser = p.webkit.launch() if engine == 'webkit' else p.chromium.launch(executable_path=executable, args=['--no-sandbox'])
-        page = browser.new_page(viewport={'width': 320, 'height': 640}, service_workers='block')
+        width = int(os.environ.get('RADIO_WIDTH', '320'))
+        page = browser.new_page(viewport={'width': width, 'height': 640},
+                                is_mobile=True, has_touch=True, service_workers='block')
         page.add_init_script("""window.mediaActions = {};
           window.media = {setActionHandler: (name, cb) => mediaActions[name] = cb};
           Object.defineProperty(navigator, 'mediaSession', {value: window.media});
@@ -85,8 +87,20 @@ def test():
         page.wait_for_function("media.metadata?.title === 'المحطة الثانية' && !player.paused")
         page.wait_for_function('player.currentTime > 0.05')
         assert page.locator('html').get_attribute('dir') == 'rtl'
-        assert page.evaluate('document.documentElement.scrollWidth === 320')
+        assert page.evaluate(f'document.documentElement.scrollWidth === {width}')
         assert page.locator('#nowMeta').inner_text().startswith('102.1')
+        assert 'رابط محدّث' in page.locator('#nowSource').inner_text()
+        now_fav = page.get_by_role('button', name='مفضلة المشغّل')
+        assert now_fav.get_attribute('aria-pressed') == 'false'
+        now_fav.click()
+        assert now_fav.get_attribute('aria-pressed') == 'true'
+        assert page.get_by_role('button', name='المفضلة: المحطة الثانية').get_attribute('aria-pressed') == 'true'
+        assert page.locator('#player').evaluate("(p) => !p.paused && p.currentSrc.endsWith('/other.wav')")
+        now_fav.click()
+        page.evaluate("player.dispatchEvent(new Event('waiting'))")
+        assert 'جارٍ استعادة الصوت' in page.locator('#nowMeta').inner_text()
+        page.evaluate("player.dispatchEvent(new Event('playing'))")
+        assert 'بث مباشر' in page.locator('#nowMeta').inner_text()
         page.evaluate('mediaActions.pause()')
         page.wait_for_function("media.playbackState === 'paused' && player.paused")
         assert page.get_by_role('button', name='استئناف', exact=True).is_visible()
@@ -114,7 +128,7 @@ def test():
         for control in page.locator('#bar button').all():
             bounds = control.bounding_box()
             assert bounds and bounds['height'] >= 44
-            assert bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= 320
+            assert bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= width
 
         page.get_by_role('button', name='تحديث الروابط').click()
         page.wait_for_function("!document.querySelector('#refreshLinks').disabled")
@@ -141,7 +155,23 @@ def test():
         assert page.locator('.card').count()==1
         assert page.evaluate("JSON.parse(localStorage.getItem('favRadio'))[0]==='local'")
         assert page.evaluate('pendingDirectory.length === 0'), 'Known fallback should precede API'
-        print('PASS: stale request canceled; known and next streams play; media pause/resume/stop; 320px RTL')
+        page.get_by_role('button', name='تشغيل المحطة الثانية').click()
+        page.wait_for_function("player.currentSrc.endsWith('/new.wav') && !player.paused")
+        page.wait_for_function("playback.phase === 'playing'")
+        # Real audio player with explicit network-stall signals. Accelerate the foreground
+        # watchdog only; ordinary startup/playback timers remain real.
+        page.evaluate('''(() => {
+          const original = window.setTimeout;
+          window.setTimeout = (cb, t, ...args) => original(cb, t === 9000 ? 80 : t, ...args);
+          Object.defineProperty(player, 'readyState', {configurable:true, value:2});
+          Object.defineProperty(player, 'currentTime', {configurable:true, value:0});
+          player.dispatchEvent(new Event('waiting'));
+          window.setTimeout = original;
+        })()''')
+        page.wait_for_function("player.currentSrc.endsWith('/tone.wav') && !player.paused", timeout=3000)
+        page.evaluate("delete player.readyState; delete player.currentTime")
+        assert 'رابط المحطة' in page.locator('#nowSource').inner_text()
+        print(f'PASS: {engine} RTL {width}px; stream switching and buffering recovery; source and favorite controls')
         if os.environ.get('RADIO_SCREENSHOT'):
             page.screenshot(path=os.environ['RADIO_SCREENSHOT'])
         browser.close()

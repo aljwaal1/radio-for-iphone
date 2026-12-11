@@ -41,8 +41,8 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 .play,.fav{position:static;width:44px;height:44px;border-radius:14px;flex:none}
 .play,.playing .play{background:#0f172a}.fav{color:#854d0e}.fav[aria-pressed=true]{background:#fef3c7}
 .bar{z-index:2;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:796px;margin-inline:auto}
-.now span{display:block}.bar button{white-space:nowrap}
-@media(max-width:365px){.bar-actions{width:auto;margin-inline-start:auto}.bar .pulse{width:28px;height:28px}.now{min-width:100px}}
+.now span{display:block}.bar button{white-space:nowrap}.bar .bar-fav{width:44px;padding:0;flex:none;font-size:22px}.bar .bar-fav[aria-pressed=true]{background:#fef3c7;color:#854d0e}.now .source{font-size:10px;color:#99f6e4}
+@media(max-width:365px){.bar-actions{width:100%;margin-inline-start:auto}.bar .pulse{width:28px;height:28px}.now{min-width:100px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -57,7 +57,8 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 <main id="grid" class="grid"></main>
 <section id="bar" class="bar" aria-label="مشغّل الراديو">
   <div class="pulse" aria-hidden="true">▶</div>
-  <div class="now"><b id="nowName">—</b><span id="nowMeta" dir="auto">بث مباشر</span></div>
+  <div class="now"><b id="nowName">—</b><span id="nowMeta" dir="auto">بث مباشر</span><span id="nowSource" class="source"></span></div>
+  <button id="nowFavorite" class="bar-fav" type="button" aria-label="مفضلة المشغّل" aria-pressed="false">☆</button>
   <div class="bar-actions">
     <button id="togglePlayback" type="button" hidden>إيقاف مؤقت</button>
     <button id="stopPlayback" type="button">إيقاف</button>
@@ -106,6 +107,7 @@ function normalize(value){
 }
 function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);
   try{localStorage.setItem('favRadio',JSON.stringify([...fav]));}catch(_){}
+  updateBarFavorite();
   render();
 }
 function filtered(){
@@ -164,11 +166,66 @@ refreshButton.addEventListener('click',async()=>{
   }finally{refreshButton.disabled=false;}
 });
 function refreshOnReturn(){if(document.visibilityState==='visible')void directory.refresh();}
-document.addEventListener('visibilitychange',refreshOnReturn);
+document.addEventListener('visibilitychange',()=>{
+  refreshOnReturn();
+  const run=playback;
+  if(!run?.buffering)return;
+  clearTimeout(run.bufferTimer);
+  if(document.visibilityState==='visible'){
+    if(player.readyState>=3)finishBuffering();
+    else armBufferRecovery(run);
+  }
+});
 window.addEventListener('pageshow',refreshOnReturn);
 window.addEventListener('online',()=>{if(document.visibilityState==='visible')void directory.refresh(true);});
 const bar=document.getElementById('bar'), togglePlayback=document.getElementById('togglePlayback');
 const stopPlayback=document.getElementById('stopPlayback');
+const nowFavorite=document.getElementById('nowFavorite');
+function updateBarFavorite(){
+  const saved=Boolean(playback&&fav.has(playback.station.id));
+  nowFavorite.textContent=saved?'★':'☆';
+  nowFavorite.setAttribute('aria-pressed',String(saved));
+}
+nowFavorite.addEventListener('click',()=>{if(playback)toggleFav(playback.station.id);});
+function clearBuffering(run){
+  if(!run)return;
+  clearTimeout(run.bufferTimer);
+  run.bufferTimer=null;
+  run.buffering=false;
+}
+function finishBuffering(){
+  const run=playback;
+  if(!run?.buffering||run.phase!=='playing')return;
+  clearBuffering(run);
+  updatePlayer('يتم التشغيل الآن: '+run.station.name);
+}
+function armBufferRecovery(run){
+  if(document.visibilityState!=='visible')return;
+  const attempt=run.attempt;
+  const startedAt=player.currentTime;
+  run.bufferTimer=setTimeout(()=>{
+    if(playback!==run||run.attempt!==attempt||run.phase!=='playing'||!run.buffering||
+       document.visibilityState!=='visible')return;
+    if(player.paused||player.readyState>=3||player.currentTime>startedAt){
+      finishBuffering();
+      return;
+    }
+    recoverStream(run);
+  },9000);
+}
+function recoverStream(run){
+  clearBuffering(run);
+  run.phase='loading';
+  void tryNext(run);
+}
+player.addEventListener('waiting',()=>{
+  const run=playback;
+  if(run?.phase!=='playing'||run.buffering||player.paused)return;
+  run.buffering=true;
+  updatePlayer('جارٍ استعادة الصوت: '+run.station.name+'…');
+  armBufferRecovery(run);
+});
+player.addEventListener('playing',finishBuffering);
 const session=navigator.mediaSession;
 
 function updateMediaSession(state){
@@ -189,10 +246,13 @@ function updatePlayer(message){
   const run=playback;
   const phase=run?.phase;
   bar.classList.toggle('show',Boolean(run));
+  updateBarFavorite();
   if(run){
     document.getElementById('nowName').textContent=run.station.name;
-    document.getElementById('nowMeta').textContent=[run.station.freq,
-      {loading:'جارٍ الاتصال',playing:'بث مباشر',paused:'متوقف مؤقتًا',failed:'البث غير متاح'}[phase]]
+    document.getElementById('nowSource').textContent=phase==='failed'?'':
+      ({verified:'رابط محدّث',listed:'رابط المحطة',directory:'دليل المحطات'})[run.source]||'';
+    document.getElementById('nowMeta').textContent=[run.station.freq==='غير مؤكد'?null:run.station.freq,
+      run.buffering?'جارٍ استعادة الصوت':{loading:'جارٍ الاتصال',playing:'بث مباشر',paused:'متوقف مؤقتًا',failed:'البث غير متاح'}[phase]]
       .filter(Boolean).join(' · ');
     togglePlayback.hidden=phase==='loading'&&!run.hasOpened;
     togglePlayback.setAttribute('aria-disabled',String(phase==='loading'));
@@ -207,6 +267,7 @@ function endPlayback(message){
   const focusWasInBar=bar.contains(document.activeElement);
   playback=null;
   old?.controller.abort();
+  clearBuffering(old);
   player.pause();
   player.removeAttribute('src');
   player.load();
@@ -226,6 +287,7 @@ function play(id){
   const s=stations.find(x=>x.id===id);
   if(!s)return;
   playback?.controller.abort();
+  clearBuffering(playback);
   const run=playback={station:s,phase:'loading',controller:new AbortController(),
     streams:[...new Set([links[s.id]?.url,...(s.streams||[])].map(safeStreamURL).filter(Boolean))],next:0,lookedUp:false,attempt:0,hasOpened:false};
   player.pause();
@@ -254,7 +316,10 @@ async function tryNext(run){
     updatePlayer('تعذّر تشغيل '+run.station.name+' الآن. أعد المحاولة أو اختر محطة أخرى.');
     return;
   }
-  player.src=run.streams[run.next++];
+  const url=run.streams[run.next++];
+  run.source=url===links[run.station.id]?.url?'verified':
+    (run.station.streams||[]).some(entry=>safeStreamURL(entry)===url)?'listed':'directory';
+  player.src=url;
   player.load();
   await resumeStream(run);
 }
@@ -311,6 +376,7 @@ async function findAlternatives(s,signal){
 function pauseRadio(){
   const run=playback;
   if(run?.phase!=='playing')return;
+  clearBuffering(run);
   run.phase='paused';
   run.attempt++;
   player.pause();
@@ -333,9 +399,7 @@ if(session)for(const [action,handler] of Object.entries({pause:pauseRadio,play:r
 player.addEventListener('error',()=>{
   const run=playback;
   if(run?.phase!=='playing' || !player.error)return;
-  run.phase='loading';
-  updatePlayer('جارٍ استعادة بث '+run.station.name+'…');
-  void tryNext(run);
+  recoverStream(run);
 });
 player.addEventListener('pause',()=>{
   if(player.paused && !player.ended && !player.error && playback?.phase==='playing')pauseRadio();
@@ -343,8 +407,7 @@ player.addEventListener('pause',()=>{
 player.addEventListener('ended',()=>{
   const run=playback;
   if(run?.phase!=='playing')return;
-  run.phase='loading';
-  void tryNext(run);
+  recoverStream(run);
 });
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 tabs();render();refreshOnReturn();

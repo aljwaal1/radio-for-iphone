@@ -1,0 +1,13 @@
+{
+  "stations": {
+    "husna-fm": {
+      "url": "https://s10.voscast.com:10441/stream",
+      "verifiedAt": "2026-12-11T09:29:17+00:00"
+    },
+    "radio-hala": {
+      "url": "https://hala-alrayamedia.radioca.st/;",
+      "verifiedAt": "2026-12-11T09:29:17+00:00"
+    }
+  },
+  "version": 1
+}

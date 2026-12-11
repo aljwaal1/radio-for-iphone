@@ -1,0 +1,58 @@
+name: Refresh verified radio links
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */8 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radio-station-refresh
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the last published feed, if enabled
+        if: ${{ vars.RADIO_LINK_REFRESH == 'enabled' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          git ls-remote --exit-code --heads origin refs/heads/radio-link-feed || code=$?
+          case "${code:-0}" in
+            0) git fetch --depth=1 origin radio-link-feed
+               git show FETCH_HEAD:streams.v1.json > streams.v1.json ;;
+            2) ;;
+            *) exit "$code" ;;
+          esac
+          cp streams.v1.json "$RUNNER_TEMP/original-feed.json"
+      - name: Probe bounded official audio samples
+        run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          python3 scripts/refresh_streams.py
+      - name: Update the dedicated data branch only when a verified URL changes
+        if: ${{ vars.RADIO_LINK_REFRESH == 'enabled' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          if cmp -s streams.v1.json "$RUNNER_TEMP/original-feed.json" && git ls-remote --exit-code --heads origin refs/heads/radio-link-feed >/dev/null; then exit 0; fi
+          cp streams.v1.json "$RUNNER_TEMP/verified-feed.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1 && git ls-remote --exit-code --heads origin refs/heads/radio-link-feed >/dev/null; then
+            git reset --hard FETCH_HEAD
+            git switch -c radio-link-feed
+          else
+            git switch --orphan radio-link-feed
+          fi
+          cp "$RUNNER_TEMP/verified-feed.json" streams.v1.json
+          git add -- streams.v1.json
+          git commit -m 'Refresh verified radio station links'
+          git push origin HEAD:refs/heads/radio-link-feed

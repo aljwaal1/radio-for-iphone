@@ -37,6 +37,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
+          node --test tests/catalog.test.cjs
           python3 -m unittest discover -s tests -p 'test_*.py'
           python3 scripts/refresh_streams.py
       - name: Update the dedicated data branch only when a verified URL changes

@@ -8,6 +8,15 @@ function safeStreamURL(value){
       ?url.href:null;
   }catch(_){return null;}
 }
+// Promote newly verified links only at the next attempt; never interrupt healthy audio.
+function prioritizeVerifiedStream(streams,next,value){
+  const url=safeStreamURL(value);
+  if(!url)return;
+  const index=streams.indexOf(url);
+  if(index>=0&&index<=next)return;
+  if(index>next)streams.splice(index,1);
+  streams.splice(next,0,url);
+}
 function createLinkCatalog({getIds,onUpdated}){
   const storageKey='radio-jordan-stream-feed-v1';
   let pending=null,lastSync=-Infinity;
@@ -26,33 +35,46 @@ function createLinkCatalog({getIds,onUpdated}){
     }
     return result;
   }
-  function cached(){
+  function fromStorage(){
     try{return decode(JSON.parse(localStorage.getItem(storageKey)))||Object.create(null);}
     catch(_){return Object.create(null);}
+  }
+  let lastGood=fromStorage();
+  function cached(){return lastGood;}
+  async function fetchFeed(url){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),6500);
+    try{
+      const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+      if(!response.ok)return null;
+      const decoded=decode(await response.json());
+      return decoded&&Object.keys(decoded).length?decoded:null;
+    }catch(_){return null;}
+    finally{clearTimeout(timeout);}
   }
   function refresh(force=false){
     if(pending)return pending;
     if(!force&&Date.now()-lastSync<minInterval)return Promise.resolve('skipped');
-    const controller=new AbortController();
     pending=(async()=>{
       lastSync=Date.now();
-      const timeout=setTimeout(()=>controller.abort(),6500);
-      try{
-        let response;
-        if(published){
-          response=await fetch(remoteFeed,{cache:'no-store',signal:controller.signal}).catch(()=>null);
-          // Use the shipped catalogue only until an enabled feed has been received.
-          if(!response?.ok && Object.keys(cached()).length)throw new Error('remote feed unavailable');
+      let decoded=published?await fetchFeed(remoteFeed):null;
+      // Do not write a bundled fallback over an already known remote catalogue.
+      if(!decoded&&(!published||!Object.keys(lastGood).length))decoded=await fetchFeed('./streams.v1.json');
+      if(!decoded)return 'offline';
+      const next=Object.assign(Object.create(null),lastGood);
+      let changed=false;
+      for(const [id,entry] of Object.entries(decoded)){
+        if(!next[id]||Date.parse(entry.verifiedAt)>Date.parse(next[id].verifiedAt)){
+          next[id]=entry;
+          changed=true;
         }
-        if(!response?.ok)response=await fetch('./streams.v1.json',{cache:'no-store',signal:controller.signal});
-        if(!response.ok)throw new Error('link feed unavailable');
-        const decoded=decode(await response.json());
-        if(!decoded)throw new Error('invalid link feed');
-        try{localStorage.setItem(storageKey,JSON.stringify({version:1,stations:decoded}));}catch(_){}
-        onUpdated(decoded);
-        return 'ok';
-      }catch(_){return 'offline';}
-      finally{clearTimeout(timeout);}
+      }
+      if(changed){
+        lastGood=next;
+        try{localStorage.setItem(storageKey,JSON.stringify({version:1,stations:next}));}catch(_){}
+        onUpdated(next);
+      }
+      return 'ok';
     })().finally(()=>{pending=null;});
     return pending;
   }

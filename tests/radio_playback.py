@@ -16,6 +16,10 @@ def test():
     with wave.open(tone, 'wb') as wav:
         wav.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
         wav.writeframes(b''.join(struct.pack('<h', int(500 * math.sin(i * .22))) for i in range(80000)))
+    short = io.BytesIO()
+    with wave.open(short, 'wb') as wav:
+        wav.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        wav.writeframes(b''.join(struct.pack('<h', int(500 * math.sin(i * .22))) for i in range(16000)))
     with sync_playwright() as p:
         executable = os.environ.get('CHROMIUM_EXECUTABLE')
         engine = os.environ.get('RADIO_ENGINE', 'chromium')
@@ -30,6 +34,7 @@ def test():
           window.fetch = (url, options) => String(url).startsWith('https://de1.api.radio-browser')
             ?new Promise(resolve => { pendingDirectory.push(resolve); }):networkFetch(url, options);
           window.feedFailure=false;
+          window.feedV2=false;
         """)
         def route(req):
             url = req.request.url
@@ -39,6 +44,8 @@ def test():
                 req.fulfill(path=ROOT/'catalog.js', content_type='text/javascript')
             elif url == ORIGIN + '/streams.v1.json':
                 feed = '{"version":1,"stations":{"local":{"url":"/other.wav","verifiedAt":"2026-12-11T08:00:00Z"}}}'
+                if page.evaluate('window.feedV2'):
+                    feed = '{"version":1,"stations":{"local":{"url":"/new.wav","verifiedAt":"2026-12-11T09:00:00Z"}}}'
                 req.fulfill(status=503 if page.evaluate('window.feedFailure') else 200,
                             body=feed,content_type='application/json')
             elif url == ORIGIN + '/stations.js':
@@ -48,8 +55,8 @@ def test():
                   {id:'fallback', name:'المحطة الثالثة', queries:['third'], color:'#334155',
                    streams:['/invalid.wav','/tone.wav']}
                 ];""")
-            elif url in (ORIGIN + '/tone.wav', ORIGIN + '/other.wav'):
-                req.fulfill(body=tone.getvalue(), content_type='audio/wav')
+            elif url in (ORIGIN + '/tone.wav', ORIGIN + '/other.wav', ORIGIN + '/new.wav'):
+                req.fulfill(body=(short if url.endswith('/other.wav') else tone).getvalue(), content_type='audio/wav')
             elif url == ORIGIN + '/invalid.wav':
                 req.fulfill(body='not audio', content_type='audio/wav')
             else:
@@ -115,6 +122,12 @@ def test():
         page.evaluate('mediaActions.stop()')
         page.get_by_role('button', name='تشغيل المحطة الثانية').click()
         page.wait_for_function("player.currentSrc.endsWith('/other.wav') && !player.paused")
+        page.evaluate('window.feedV2=true')
+        page.get_by_role('button', name='تحديث الروابط').click()
+        page.wait_for_function("!document.querySelector('#refreshLinks').disabled")
+        assert page.locator('#player').evaluate("(player) => player.currentSrc.endsWith('/other.wav') && !player.paused")
+        # A newly verified endpoint is used only after the current genuine media source ends.
+        page.wait_for_function("player.currentSrc.endsWith('/new.wav') && !player.paused", timeout=7000)
         page.evaluate('window.feedFailure=true; mediaActions.stop()')
         page.get_by_role('button', name='تحديث الروابط').click()
         page.wait_for_function("!document.querySelector('#refreshLinks').disabled")

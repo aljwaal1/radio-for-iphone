@@ -237,11 +237,13 @@ function play(id){
 }
 async function tryNext(run){
   if(playback!==run)return;
+  prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   if(run.next>=run.streams.length && !run.lookedUp){
     run.lookedUp=true;
     const urls=await findAlternatives(run.station,run.controller.signal);
     if(playback!==run)return;
     run.streams.push(...urls.filter(url=>!run.streams.includes(url)));
+    prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   }
   if(run.next>=run.streams.length){
     run.station.status='bad';
@@ -336,7 +338,7 @@ player.addEventListener('error',()=>{
   void tryNext(run);
 });
 player.addEventListener('pause',()=>{
-  if(player.paused && !player.error && playback?.phase==='playing')pauseRadio();
+  if(player.paused && !player.ended && !player.error && playback?.phase==='playing')pauseRadio();
 });
 player.addEventListener('ended',()=>{
   const run=playback;

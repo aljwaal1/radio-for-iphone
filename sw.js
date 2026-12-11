@@ -1,5 +1,5 @@
 const PREFIX='radio-jordan-pro-';
-const CACHE=PREFIX+'shell-v6';
+const CACHE=PREFIX+'shell-v7';
 const ASSETS=['./','./index.html','./stations.js','./catalog.js','./manifest.json','./icon-192.svg','./icon-512.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));

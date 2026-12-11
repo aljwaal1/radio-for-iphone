@@ -167,9 +167,9 @@ function render(){
     const name=element('h2','name',s.name);name.dir='auto';
     const meta=element('div','meta',[catName[s.category],s.freq==='غير مؤكد'?null:s.freq].filter(Boolean).join(' · '));
     info.append(name,meta);
-    if(run||s.status==='bad'||links[s.id])info.append(element('span','chip'+(run?' ok':s.status==='bad'?' bad':''),
+    if(run||s.status==='bad'||links[s.id]||!s.streams?.length)info.append(element('span','chip'+(run?' ok':s.status==='bad'?' bad':''),
       run?({playing:'على الهواء',paused:'متوقف مؤقتًا',loading:'جارٍ الاتصال',failed:'البث غير متاح'})[run.phase]:
-      s.status==='bad'?'لم يبدأ التشغيل':'رابط محدث'));
+      s.status==='bad'?'لم يبدأ التشغيل':links[s.id]?'رابط محدث':'لا يوجد رابط مؤكّد'));
     const actions=element('div','station-actions');
     const start=element('button','play',run?.phase==='playing'?'Ⅱ':run?.phase==='loading'?'■':'▶');
     start.type='button';start.dataset.station=s.id;

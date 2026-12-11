@@ -5,61 +5,480 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f172a">
-<title>Radio Jordan Pro API</title>
+<title>راديو الأردن | Radio Jordan Pro</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.svg">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui;background:linear-gradient(180deg,#dff7f4,#f8fafc 45%,#fff);color:#0f172a;min-height:100vh;padding-bottom:110px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#dff7f4,#f8fafc 45%,#fff);color:#0f172a;min-height:100vh;padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 header{text-align:center;padding:48px 16px 12px}.app{width:82px;height:82px;margin:auto;border-radius:30px;background:linear-gradient(145deg,#0f172a,#0f766e,#14b8a6);display:grid;place-items:center;font-size:38px;color:white;box-shadow:0 20px 42px #0002}
 h1{margin:12px 0 2px;font-size:28px;font-weight:900}.sub{margin:0;color:#64748b;font-size:13px}
-.search{max-width:780px;margin:18px auto 0;display:grid;grid-template-columns:1fr auto;gap:8px;background:#ffffffe6;border:1px solid #e2e8f0;border-radius:22px;padding:8px;box-shadow:0 16px 44px #0f172a17}
+.search{max-width:780px;margin:18px auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:#ffffffe6;border:1px solid #e2e8f0;border-radius:22px;padding:8px;box-shadow:0 16px 44px #0f172a17}
 .search input{border:0;outline:0;background:transparent;font:inherit;padding:10px}.search button{border:0;border-radius:16px;background:#0f172a;color:white;font:inherit;font-weight:900;padding:0 14px}
 .tabs{display:flex;gap:8px;overflow:auto;padding:10px 16px 14px}.tabs::-webkit-scrollbar{display:none}.tab{border:1px solid #e2e8f0;background:white;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:900;color:#64748b;white-space:nowrap}.tab.active{background:#0f172a;color:white}
 .status{max-width:780px;margin:0 auto 12px;padding:0 16px}.status div{background:white;border:1px solid #e2e8f0;border-radius:18px;padding:12px;text-align:center;color:#64748b;font-size:13px}
 .grid{max-width:780px;margin:auto;padding:0 16px;display:grid;gap:12px}.card{position:relative;background:white;border:1px solid #e2e8f0;border-radius:26px;padding:15px;display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;box-shadow:0 16px 44px #0f172a17;overflow:hidden;-webkit-tap-highlight-color:transparent}.card:before{content:"";position:absolute;right:0;top:0;bottom:0;width:7px;background:var(--c)}
 .logo{width:58px;height:58px;border-radius:22px;background:#ecfeff;display:grid;place-items:center;font-size:27px}.name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:12px;color:#64748b}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569}.ok{background:#dcfce7;color:#15803d}.bad{background:#fee2e2;color:#b91c1c}.try{background:#fef9c3;color:#854d0e}.api{background:#dbeafe;color:#1d4ed8}
 .play{width:52px;height:52px;border:0;border-radius:50%;background:var(--c);color:white;font-size:18px}.fav{position:absolute;top:10px;left:12px;border:0;background:transparent;font-size:20px}.playing{background:#f0fdfa}.playing .play{background:#dc2626}
-.bar{position:fixed;left:12px;right:12px;bottom:12px;background:#0f172a;color:white;border-radius:28px;padding:12px;display:none;gap:12px;align-items:center;box-shadow:0 22px 60px #0005}.bar.show{display:flex}.pulse{width:38px;height:38px;border-radius:16px;background:#14b8a6;display:grid;place-items:center}.now{flex:1;min-width:0}.now b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now span{font-size:11px;color:#cbd5e1}.bar button{border:1px solid #ffffff40;background:transparent;color:white;border-radius:16px;padding:8px 12px;font:inherit}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#0f172a;color:white;border-radius:28px;padding:12px;display:none;gap:12px;align-items:center;box-shadow:0 22px 60px #0005}.bar.show{display:flex}.pulse{width:38px;height:38px;border-radius:16px;background:#14b8a6;display:grid;place-items:center}.now{flex:1;min-width:0}.now b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now span{font-size:11px;color:#cbd5e1}.bar button{border:1px solid #ffffff40;background:transparent;color:white;border-radius:16px;padding:8px 12px;font:inherit}
+.bar button{min-height:44px}.bar-actions{display:flex;gap:8px;flex-wrap:wrap}.bar button[hidden]{display:none}button:focus-visible,.search input:focus-visible{outline:3px solid #0e7490;outline-offset:2px}.pulse{flex:none}
+@media(max-width:365px){.bar{display:none;gap:8px;flex-wrap:wrap}.bar-actions{width:100%;justify-content:flex-end}.bar-actions button{padding-inline:9px}.card{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.card .logo{width:44px;height:44px}}
 .empty{text-align:center;color:#64748b;padding:34px 16px}audio{display:none}@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}.card{min-height:118px;grid-template-columns:auto 1fr}.play{position:absolute;left:15px;bottom:15px}}
+/* iPhone: keep controls inside the home-indicator and display cutout areas. */
+header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.app{width:64px;height:64px;border-radius:23px;font-size:29px}
+.search,.status,.grid,.tabs{max-width:820px;margin-inline:auto}
+.search{margin-inline:auto;width:calc(100% - 32px)}
+.search input{min-width:0;min-height:44px;font-size:16px}
+.search button{min-height:44px;padding-inline:10px;font-size:13px}
+.search button:disabled{opacity:.65}
+.recentTools{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:0 auto 12px;width:calc(100% - 32px);max-width:788px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#334155;font-size:13px}.recentTools[hidden]{display:none}.recentTools button{min-height:44px;padding:5px 10px;border:1px solid #94a3b8;border-radius:10px;color:#0f172a;background:#f8fafc;font:inherit}.recentTools button:disabled{opacity:.55}.tab{min-height:44px;color:#334155}.status div,.sub,.empty,.meta{color:#475569}
+.grid{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.card{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;min-height:92px;border-radius:20px;padding:10px 12px}
+.station-info{min-width:0}.station-actions{display:flex;align-items:center;gap:3px}
+.logo{width:42px;height:42px;border-radius:14px;font-size:22px}
+.name{font-size:16px;line-height:1.35;margin:0;white-space:normal;overflow-wrap:anywhere}
+.meta{line-height:1.3;margin-top:5px}.chip{display:inline-block;margin-top:5px;font-size:11px}
+.play,.fav{position:static;width:44px;height:44px;border-radius:14px;flex:none}
+.play,.playing .play{background:#0f172a}.fav{color:#854d0e}.fav[aria-pressed=true]{background:#fef3c7}
+.bar{z-index:2;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:796px;margin-inline:auto}
+.now span{display:block}.bar button{white-space:nowrap}.bar .bar-fav{width:44px;padding:0;flex:none;font-size:22px}.bar .bar-fav[aria-pressed=true]{background:#fef3c7;color:#854d0e}.now .source{font-size:10px;color:#99f6e4}
+@media(max-width:365px){.bar-actions{width:100%;margin-inline-start:auto}.bar .pulse{width:28px;height:28px}.now{min-width:100px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="app">📻</div><h1>Radio Jordan Pro</h1>
-  <p class="sub">محطات ثابتة + API يبحث عن روابط بديلة عند التشغيل</p>
-  <div class="search"><input id="q" placeholder="ابحث: هلا، فن، البلد، Mood..." oninput="render()"><button onclick="loadApiStations()">API</button></div>
+  <p class="sub">إذاعات الأردن، في مكان واحد</p>
+  <div class="search" role="search"><input id="q" type="search" enterkeyhint="search" aria-label="ابحث عن محطة أو تردد" placeholder="ابحث عن محطة أو تردد" oninput="render()"><button id="refreshLinks" type="button">تحديث الروابط</button></div>
 </header>
-<nav id="tabs" class="tabs"></nav>
-<section class="status"><div id="status">اضغط على المحطة. التطبيق يجرب روابطها ثم يبحث عبر API إذا فشلت.</div></section>
+<nav id="tabs" class="tabs" aria-label="تصفية المحطات"></nav>
+<section class="status"><div id="status" role="status" aria-atomic="true">اختر محطة للاستماع المباشر.</div></section>
+<section id="recentTools" class="recentTools" aria-label="سجل الاستماع" hidden><span>آخر 8 محطات شغّلتها. السجل على هذا الجهاز فقط.</span><button id="clearRecent" type="button">مسح السجل</button></section>
 <main id="grid" class="grid"></main>
-<div id="bar" class="bar"><div class="pulse">▶</div><div class="now"><b id="nowName">—</b><span id="nowMeta">بث مباشر</span></div><button onclick="stopRadio()">إيقاف</button></div>
+<section id="bar" class="bar" aria-label="مشغّل الراديو">
+  <div class="pulse" aria-hidden="true">▶</div>
+  <div class="now"><b id="nowName">—</b><span id="nowMeta" dir="auto">بث مباشر</span><span id="nowSource" class="source"></span></div>
+  <button id="nowFavorite" class="bar-fav" type="button" aria-label="مفضلة المشغّل" aria-pressed="false">☆</button>
+  <div class="bar-actions">
+    <button id="togglePlayback" type="button" hidden>إيقاف مؤقت</button>
+    <button id="stopPlayback" type="button">إيقاف</button>
+  </div>
+</section>
 <audio id="player" preload="none" playsinline></audio>
 <script src="stations.js"></script>
+<script src="catalog.js"></script>
 <script>
 const RB='https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=15&order=clickcount&reverse=true&name=';
 const JO='https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/JO?hidebroken=true&order=clickcount&reverse=true&limit=80';
-const cats=[['all','الكل'],['favorites','المفضلة'],['music','موسيقى'],['news','أخبار'],['talk','حواري'],['quran','قرآن'],['api','API']];
+const cats=[['all','الكل'],['favorites','المفضلة'],['recent','استمعت مؤخرًا'],['music','موسيقى'],['news','أخبار'],['talk','حواري'],['quran','قرآن'],['api','دليل الأردن']];
 const catName=Object.fromEntries(cats);
-let stations=(window.RADIO_STATIONS||[]).map((s,i)=>({...s,i,status:'unknown',source:'local'}));
-let active='all',current=null,streamList=[],streamIndex=0;
-const fav=new Set(JSON.parse(localStorage.getItem('favRadio')||'[]'));
+const stations=(window.RADIO_STATIONS||[]).map(s=>({...s,status:'unknown'}));
+let active='all', playback=null, directoryLoaded=false, directoryRequest=null;
+const HISTORY_KEY='recentRadioV1', HISTORY_LIMIT=8;
+const stationById=new Map(stations.map(station=>[station.id,station]));
+let recent=[...new Set(readStorage(HISTORY_KEY,[]).filter(id=>stationById.has(id)))].slice(0,HISTORY_LIMIT);
+const recentTools=document.getElementById('recentTools'), clearRecent=document.getElementById('clearRecent');
+const fav=new Set(readStorage('favRadio',[]).filter(item=>typeof item==='string'));
 const player=document.getElementById('player'),grid=document.getElementById('grid'),statusEl=document.getElementById('status');
-function tabs(){document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="tab ${active===c[0]?'active':''}" onclick="active='${c[0]}';tabs();render()">${c[1]}</button>`).join('')}
-function saveFav(){localStorage.setItem('favRadio',JSON.stringify([...fav]))}
-function toggleFav(id,e){e.stopPropagation();fav.has(id)?fav.delete(id):fav.add(id);saveFav();render()}
-function filtered(){const q=document.getElementById('q').value.trim().toLowerCase();return stations.filter(s=>(active==='all'||(active==='favorites'?fav.has(s.id):(active==='api'?s.source==='api':s.category===active)))&&(!q||(`${s.name} ${s.en||''} ${s.freq||''}`.toLowerCase().includes(q))))}
-function badge(s){if(s.status==='ok')return'<span class="chip ok">عمل</span>';if(s.status==='bad')return'<span class="chip bad">فشل</span>';return'<span class="chip try">غير مفحوص</span>'}
-function render(){const arr=filtered();grid.innerHTML=arr.length?arr.map(s=>`<article class="card ${current===s.id?'playing':''}" style="--c:${s.color}" onclick="play('${s.id}')"><button class="fav" onclick="toggleFav('${s.id}',event)">${fav.has(s.id)?'⭐':'☆'}</button><div class="logo">${s.emoji||'📻'}</div><div><div class="name">${s.name}</div><div class="meta">${s.freq||'بث'} · ${s.en||''}</div><div class="chips"><span class="chip">${s.source==='api'?'API':(catName[s.category]||'أخرى')}</span>${badge(s)}${s.source==='api'?'<span class="chip api">من API</span>':''}</div></div><button class="play">${current===s.id?'■':'▶'}</button></article>`).join(''):'<div class="empty">لا توجد نتائج.</div>'}
-async function findAlternatives(s){let urls=[];for(const q of (s.queries||[s.name,s.en])){try{const r=await fetch(RB+encodeURIComponent(q),{cache:'no-store'});const data=await r.json();urls.push(...data.map(x=>x.url_resolved||x.url).filter(Boolean))}catch(e){}}return [...new Set(urls)]}
-async function play(id){if(current===id){stopRadio();return}let s=stations.find(x=>x.id===id);if(!s)return;current=s.id;render();statusEl.textContent='جاري تجربة '+s.name+'...';const alt=await findAlternatives(s);streamList=[...(s.streams||[]),...alt].filter(Boolean);streamList=[...new Set(streamList)];streamIndex=0;if(!streamList.length){fail(s);return}tryNext(s)}
-async function tryNext(s){if(streamIndex>=streamList.length){fail(s);return}player.src=streamList[streamIndex];player.load();try{await player.play();s.status='ok';document.getElementById('bar').classList.add('show');document.getElementById('nowName').textContent=s.name;document.getElementById('nowMeta').textContent=(s.freq||'بث مباشر')+' · '+(s.source==='api'?'API':catName[s.category]||'راديو');statusEl.textContent='يتم التشغيل الآن: '+s.name;render();if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.freq||'Radio Jordan Pro',album:'بث مباشر',artwork:[{src:'icon-192.svg',sizes:'192x192',type:'image/svg+xml'}]});navigator.mediaSession.setActionHandler('pause',()=>player.pause());navigator.mediaSession.setActionHandler('play',()=>player.play());navigator.mediaSession.setActionHandler('stop',stopRadio)}}catch(e){streamIndex++;tryNext(s)}}
-function fail(s){s.status='bad';current=null;document.getElementById('bar').classList.remove('show');statusEl.textContent='لم أجد بثًا صالحًا الآن لـ '+s.name+'. عند توفر الرابط الرسمي ضعه في stations.js.';render()}
-function stopRadio(){player.pause();player.removeAttribute('src');player.load();current=null;document.getElementById('bar').classList.remove('show');render()}
-player.addEventListener('error',()=>{const s=stations.find(x=>x.id===current);if(s){streamIndex++;tryNext(s)}})
-function catFrom(t){t=(t||'').toLowerCase();if(/quran|islam|قرآن/.test(t))return'quran';if(/news|اخبار|أخبار/.test(t))return'news';if(/talk|حوار/.test(t))return'talk';if(/music|fm|hits|اغاني/.test(t))return'music';return'talk'}
-async function loadApiStations(){statusEl.textContent='جاري تحميل محطات الأردن من API...';try{const r=await fetch(JO,{cache:'no-store'});const data=await r.json();const names=new Set(stations.map(s=>s.name.toLowerCase()));const extras=data.filter(x=>x.url_resolved||x.url).map((x,i)=>({id:'api-'+(x.stationuuid||i),name:(x.name||'محطة').replace(/\\s+/g,' ').trim().slice(0,55),en:x.name||'',freq:'بث عبر الإنترنت',category:catFrom((x.tags||'')+' '+(x.name||'')),emoji:'📡',color:'#475569',queries:[x.name||''],streams:[x.url_resolved||x.url],status:'unknown',source:'api'})).filter(s=>!names.has(s.name.toLowerCase()));stations=[...stations,...extras];active='api';tabs();statusEl.textContent='تمت إضافة '+extras.length+' محطة من API.';render()}catch(e){statusEl.textContent='فشل تحميل API، القائمة الأساسية ما زالت موجودة.'}}
+const refreshButton=document.getElementById('refreshLinks');
+const directory=createLinkCatalog({
+  getIds:()=>stations.map(s=>s.id),
+  onUpdated(feed){links=feed;render();}
+});
+let links=directory.cached();
+function readStorage(key,fallback){
+  try{const result=JSON.parse(localStorage.getItem(key));return Array.isArray(result)?result:fallback;}
+  catch(_){return fallback;}
+}
+function tabs(){
+  const nav=document.getElementById('tabs');
+  if(!nav.children.length)for(const [key,label] of cats){
+    const button=document.createElement('button');
+    button.type='button';button.className='tab';button.dataset.filter=key;
+    button.textContent=label;button.onclick=()=>{active=key;tabs();render();if(key==='api')void loadJordanDirectory();};
+    nav.append(button);
+  }
+  for(const button of nav.children){
+    const selected=button.dataset.filter===active;
+    button.classList.toggle('active',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+}
+function normalize(value){
+  return String(value??'').normalize('NFKD').toLowerCase()
+    .replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')
+    .replace(/[٠-٩۰-۹]/g,n=>String(n.charCodeAt(0)&15))
+    .replace(/[^\p{Letter}\p{Number}]+/gu,' ').trim();
+}
+function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);
+  try{localStorage.setItem('favRadio',JSON.stringify([...fav]));}catch(_){}
+  updateBarFavorite();
+  render();
+}
+function persistRecent(){
+  try{
+    if(recent.length)localStorage.setItem(HISTORY_KEY,JSON.stringify(recent));
+    else localStorage.removeItem(HISTORY_KEY);
+    return true;
+  }catch(_){return false;}
+}
+function rememberPlayback(run){
+  if(run.remembered)return;
+  run.remembered=true;
+  const id=run.station.id;
+  recent=[id,...recent.filter(item=>item!==id)].slice(0,HISTORY_LIMIT);
+  persistRecent();
+}
+clearRecent.addEventListener('click',()=>{
+  recent=[];
+  const persisted=persistRecent();
+  render();
+  document.querySelector('.tab.active')?.focus({preventScroll:true});
+  statusEl.textContent=persisted?'مُسح سجل الاستماع من هذا الجهاز.':'مُسح سجل الجلسة؛ تعذّر تعديل نسخة التخزين المحلية.';
+});
+function filtered(){
+  const query=normalize(document.getElementById('q').value).split(' ').filter(Boolean);
+  const pool=active==='recent'?recent.map(id=>stationById.get(id)):stations;
+  return pool.filter(s=>(active==='all'||active==='recent'||(active==='favorites'?fav.has(s.id):active==='api'?s.fromDirectory:s.category===active)) &&
+    query.every(word=>normalize([s.name,s.en,s.freq,...(s.queries||[])].join(' ')).includes(word)));
+}
+async function loadJordanDirectory(){
+  if(directoryLoaded||directoryRequest)return;
+  const report=message=>{if(active==='api'&&!playback)statusEl.textContent=message;};
+  report('جارٍ تحميل دليل المحطات الأردنية…');
+  const controller=new AbortController();
+  directoryRequest=controller;
+  const deadline=setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch(JO,{cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw Error('directory unavailable');
+    const data=await response.json();
+    if(!Array.isArray(data))throw Error('invalid directory');
+    const officialURLs=new Set(stations.flatMap(s=>s.streams||[]));
+    const knownNames=new Set(stations.flatMap(s=>[s.name,s.en,...(s.queries||[])]).map(normalize));
+    let added=0;
+    for(const entry of data.slice(0,80)){
+      const rawId=entry?.stationuuid;
+      const name=typeof entry?.name==='string'?entry.name.trim().slice(0,80):'';
+      const url=safeStreamURL(entry?.url_resolved||entry?.url);
+      if(entry?.countrycode!=='JO'||typeof rawId!=='string'||!/^[a-z0-9-]{1,60}$/i.test(rawId)||
+         !name||!url||officialURLs.has(url)||knownNames.has(normalize(name)))continue;
+      const id='api-'+rawId;
+      if(stationById.has(id))continue;
+      const tags=normalize(entry.tags)+' '+normalize(name);
+      const category=/quran|islam|قران/.test(tags)?'quran':/news|اخبار/.test(tags)?'news':
+        /music|اغاني/.test(tags)?'music':'talk';
+      const station={id,name,category,emoji:'📡',color:'#475569',freq:'من دليل المحطات',
+        queries:[name],streams:[url],status:'unknown',fromDirectory:true};
+      stationById.set(id,station);stations.push(station);knownNames.add(normalize(name));officialURLs.add(url);
+      added++;
+    }
+    directoryLoaded=true;
+    render();
+    report(added?'أُضيفت '+added+' محطة من الدليل. تُفحص عند التشغيل.':'لا توجد محطات إضافية برابط HTTPS حاليًا.');
+  }catch(_){
+    report('تعذّر تحميل دليل المحطات الآن. يمكنك المحاولة مجددًا؛ القائمة الأساسية متاحة.');
+  }finally{clearTimeout(deadline);directoryRequest=null;}
+}
+function element(tag,klass,text){
+  const node=document.createElement(tag);node.className=klass;
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
+function render(){
+  const current=document.activeElement;
+  const focusId=current?.dataset.station,focusRole=current?.className;
+  const arr=filtered();
+  recentTools.hidden=active!=='recent';
+  clearRecent.disabled=!recent.length;
+  grid.replaceChildren();
+  if(!arr.length){
+    grid.append(element('div','empty',active==='favorites'&&!document.getElementById('q').value.trim()
+      ?'لم تضف أي محطة بعد. اضغط النجمة بجانب محطتك المفضلة.':active==='recent'&&!recent.length?'لا توجد محطات في سجل الاستماع. شغّل محطة لتظهر هنا.':'لا توجد نتائج. جرّب اسمًا أو ترددًا آخر.'));
+  }
+  for(const s of arr){
+    const run=playback?.station.id===s.id?playback:null;
+    const card=element('article','card'+(run?' playing':''));
+    card.style.setProperty('--c',s.color);
+    const logo=element('div','logo',s.emoji||'📻');logo.setAttribute('aria-hidden','true');
+    const info=element('div','station-info');
+    const name=element('h2','name',s.name);name.dir='auto';
+    const meta=element('div','meta',[catName[s.category],s.freq==='غير مؤكد'?null:s.freq].filter(Boolean).join(' · '));
+    info.append(name,meta);
+    if(run||s.status==='bad'||links[s.id]||!s.streams?.length)info.append(element('span','chip'+(run?' ok':s.status==='bad'?' bad':''),
+      run?({playing:'على الهواء',paused:'متوقف مؤقتًا',loading:'جارٍ الاتصال',failed:'البث غير متاح'})[run.phase]:
+      s.status==='bad'?'لم يبدأ التشغيل':links[s.id]?'رابط محدث':'لا يوجد رابط مؤكّد'));
+    const actions=element('div','station-actions');
+    const start=element('button','play',run?.phase==='playing'?'Ⅱ':run?.phase==='loading'?'■':'▶');
+    start.type='button';start.dataset.station=s.id;
+    start.setAttribute('aria-label',((run?.phase==='playing'?'إيقاف مؤقت ':run?.phase==='loading'?'إلغاء ':
+      run?.phase==='paused'?'استئناف ':run?.phase==='failed'?'إعادة محاولة ':'تشغيل ')+s.name));
+    start.onclick=()=>play(s.id);
+    const star=element('button','fav',fav.has(s.id)?'★':'☆');
+    star.type='button';star.dataset.station=s.id;
+    star.setAttribute('aria-label','المفضلة: '+s.name);
+    star.setAttribute('aria-pressed',String(fav.has(s.id)));
+    star.onclick=()=>toggleFav(s.id);
+    actions.append(start,star);card.append(logo,info,actions);grid.append(card);
+    if(focusId===s.id)(focusRole==='fav'?star:start).focus({preventScroll:true});
+  }
+  if(focusId&&!arr.some(s=>s.id===focusId))document.querySelector('.tab.active')?.focus({preventScroll:true});
+}
+refreshButton.addEventListener('click',async()=>{
+  refreshButton.disabled=true;
+  try{
+    const result=await directory.refresh(true);
+    if(!playback)statusEl.textContent=result==='ok'?'قائمة المحطات محدّثة. اختر محطة للاستماع.':
+      'تعذّر التحديث الآن. ما زالت القائمة المحفوظة متاحة.';
+  }finally{refreshButton.disabled=false;}
+});
+function refreshOnReturn(){if(document.visibilityState==='visible')void directory.refresh();}
+document.addEventListener('visibilitychange',()=>{
+  refreshOnReturn();
+  const run=playback;
+  if(!run?.buffering)return;
+  clearTimeout(run.bufferTimer);
+  if(document.visibilityState==='visible'){
+    if(player.readyState>=3)finishBuffering();
+    else armBufferRecovery(run);
+  }
+});
+window.addEventListener('pageshow',refreshOnReturn);
+window.addEventListener('online',()=>{if(document.visibilityState==='visible')void directory.refresh(true);});
+const bar=document.getElementById('bar'), togglePlayback=document.getElementById('togglePlayback');
+const stopPlayback=document.getElementById('stopPlayback');
+const nowFavorite=document.getElementById('nowFavorite');
+function updateBarFavorite(){
+  const saved=Boolean(playback&&fav.has(playback.station.id));
+  nowFavorite.textContent=saved?'★':'☆';
+  nowFavorite.setAttribute('aria-pressed',String(saved));
+}
+nowFavorite.addEventListener('click',()=>{if(playback)toggleFav(playback.station.id);});
+function clearBuffering(run){
+  if(!run)return;
+  clearTimeout(run.bufferTimer);
+  run.bufferTimer=null;
+  run.buffering=false;
+}
+function finishBuffering(){
+  const run=playback;
+  if(!run?.buffering||run.phase!=='playing')return;
+  clearBuffering(run);
+  updatePlayer('يتم التشغيل الآن: '+run.station.name);
+}
+function armBufferRecovery(run){
+  if(document.visibilityState!=='visible')return;
+  const attempt=run.attempt;
+  const startedAt=player.currentTime;
+  run.bufferTimer=setTimeout(()=>{
+    if(playback!==run||run.attempt!==attempt||run.phase!=='playing'||!run.buffering||
+       document.visibilityState!=='visible')return;
+    if(player.paused||player.readyState>=3||player.currentTime>startedAt){
+      finishBuffering();
+      return;
+    }
+    recoverStream(run);
+  },9000);
+}
+function recoverStream(run){
+  clearBuffering(run);
+  run.phase='loading';
+  void tryNext(run);
+}
+player.addEventListener('waiting',()=>{
+  const run=playback;
+  if(run?.phase!=='playing'||run.buffering||player.paused)return;
+  run.buffering=true;
+  updatePlayer('جارٍ استعادة الصوت: '+run.station.name+'…');
+  armBufferRecovery(run);
+});
+player.addEventListener('playing',finishBuffering);
+const session=navigator.mediaSession;
+
+function updateMediaSession(state){
+  if(!session)return;
+  try{session.playbackState=state;}catch(_){}
+}
+function setMediaMetadata(s){
+  if(!session)return;
+  try{
+    session.metadata=s?new MediaMetadata({
+      title:s.name,artist:s.freq||'Radio Jordan Pro',album:'بث مباشر',
+      artwork:[{src:'icon-192.svg',sizes:'192x192',type:'image/svg+xml'}]
+    }):null;
+  }catch(_){}
+}
+function updatePlayer(message){
+  statusEl.textContent=message;
+  const run=playback;
+  const phase=run?.phase;
+  bar.classList.toggle('show',Boolean(run));
+  updateBarFavorite();
+  if(run){
+    document.getElementById('nowName').textContent=run.station.name;
+    document.getElementById('nowSource').textContent=phase==='failed'?'':
+      ({verified:'رابط محدّث',listed:'رابط المحطة',directory:'دليل المحطات'})[run.source]||'';
+    document.getElementById('nowMeta').textContent=[run.station.freq==='غير مؤكد'?null:run.station.freq,
+      run.buffering?'جارٍ استعادة الصوت':{loading:'جارٍ الاتصال',playing:'بث مباشر',paused:'متوقف مؤقتًا',failed:'البث غير متاح'}[phase]]
+      .filter(Boolean).join(' · ');
+    togglePlayback.hidden=phase==='loading'&&!run.hasOpened;
+    togglePlayback.setAttribute('aria-disabled',String(phase==='loading'));
+    togglePlayback.textContent={loading:'جارٍ الاتصال',paused:'استئناف',playing:'إيقاف مؤقت',failed:'إعادة المحاولة'}[phase];
+    stopPlayback.textContent=phase==='loading'?'إلغاء':'إيقاف';
+  }
+  updateMediaSession(phase==='playing'?'playing':phase==='paused'?'paused':'none');
+  render();
+}
+function endPlayback(message){
+  const old=playback;
+  const focusWasInBar=bar.contains(document.activeElement);
+  playback=null;
+  old?.controller.abort();
+  clearBuffering(old);
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  setMediaMetadata(null);
+  updatePlayer(message);
+  if(old && focusWasInBar){
+    Array.from(grid.querySelectorAll('.play')).find(b=>b.dataset.station===old.station.id)?.focus();
+  }
+}
+function stopRadio(){endPlayback('توقف البث. اختر محطة للتشغيل.');}
+function play(id){
+  if(playback?.station.id===id){
+    if(playback.phase==='playing'){pauseRadio();return;}
+    if(playback.phase==='paused'){resumeRadio();return;}
+    if(playback.phase==='loading'){stopRadio();return;}
+  }
+  const s=stations.find(x=>x.id===id);
+  if(!s)return;
+  playback?.controller.abort();
+  clearBuffering(playback);
+  const run=playback={station:s,phase:'loading',controller:new AbortController(),
+    streams:[...new Set([links[s.id]?.url,...(s.streams||[])].map(safeStreamURL).filter(Boolean))],next:0,lookedUp:false,attempt:0,hasOpened:false};
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  setMediaMetadata(null);
+  updatePlayer('جارٍ الاتصال بـ '+s.name+'…');
+  void tryNext(run);
+}
+async function tryNext(run){
+  if(playback!==run)return;
+  prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
+  if(run.next>=run.streams.length && !run.lookedUp){
+    run.lookedUp=true;
+    const urls=await findAlternatives(run.station,run.controller.signal);
+    if(playback!==run)return;
+    run.streams.push(...urls.filter(url=>!run.streams.includes(url)));
+    prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
+  }
+  if(run.next>=run.streams.length){
+    run.station.status='bad';
+    run.phase='failed';
+    run.attempt++;
+    player.pause();player.removeAttribute('src');player.load();
+    setMediaMetadata(null);
+    updatePlayer('تعذّر تشغيل '+run.station.name+' الآن. أعد المحاولة أو اختر محطة أخرى.');
+    return;
+  }
+  const url=run.streams[run.next++];
+  run.source=url===links[run.station.id]?.url?'verified':
+    (!run.station.fromDirectory&&(run.station.streams||[]).some(entry=>safeStreamURL(entry)===url))?'listed':'directory';
+  player.src=url;
+  player.load();
+  await resumeStream(run);
+}
+async function resumeStream(run){
+  const attempt=++run.attempt;
+  run.phase='loading';
+  updatePlayer('جارٍ الاتصال بـ '+run.station.name+'…');
+  try{
+    let timer;
+    try{
+      await Promise.race([player.play(),new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(new Error('connection timeout')),9000);
+      })]);
+    }finally{clearTimeout(timer);}
+  }catch(error){
+    if(playback!==run || attempt!==run.attempt)return;
+    if(error?.name==='NotAllowedError'){
+      // iOS may require a new tap for a source discovered asynchronously.
+      run.phase='paused';
+      run.hasOpened=true;
+      setMediaMetadata(run.station);
+      updatePlayer('اضغط استئناف لتشغيل '+run.station.name+'.');
+    }else{
+      void tryNext(run);
+    }
+    return;
+  }
+  if(playback!==run || attempt!==run.attempt)return;
+  run.phase='playing';
+  run.hasOpened=true;
+  run.station.status='ok';
+  rememberPlayback(run);
+  setMediaMetadata(run.station);
+  updatePlayer('يتم التشغيل الآن: '+run.station.name);
+}
+async function findAlternatives(s,signal){
+  const urls=new Set();
+  for(const q of (s.queries||[s.name,s.en]).filter(Boolean)){
+    if(signal.aborted)break;
+    try{
+      const deadline=AbortSignal.timeout(4500);
+      const r=await fetch(RB+encodeURIComponent(q),{cache:'no-store',signal:AbortSignal.any([signal,deadline])});
+      if(!r.ok)continue;
+      const data=await r.json();
+      if(Array.isArray(data))for(const station of data){
+        const aliases=[s.name,s.en,...(s.queries||[])].map(normalize);
+        if(station?.countrycode!=='JO'||!aliases.includes(normalize(station.name)))continue;
+        const url=safeStreamURL(station.url_resolved||station.url);
+        if(url&&urls.size<3)urls.add(url);
+      }
+    }catch(_){}
+  }
+  return [...urls];
+}
+function pauseRadio(){
+  const run=playback;
+  if(run?.phase!=='playing')return;
+  clearBuffering(run);
+  run.phase='paused';
+  run.attempt++;
+  player.pause();
+  updatePlayer('تم إيقاف '+run.station.name+' مؤقتًا.');
+}
+function resumeRadio(){
+  if(playback?.phase==='paused')void resumeStream(playback);
+}
+togglePlayback.addEventListener('click',()=>{
+  if(playback?.phase==='failed')play(playback.station.id);
+  else if(playback?.phase==='paused')resumeRadio();
+  else pauseRadio();
+});
+stopPlayback.addEventListener('click',stopRadio);
+if(session)for(const [action,handler] of Object.entries({pause:pauseRadio,play:resumeRadio,stop:stopRadio})){
+  try{session.setActionHandler(action,handler);}catch(_){}
+}
+// Startup failures are handled by the play promise; only a current live
+// source may advance on a later media error.
+player.addEventListener('error',()=>{
+  const run=playback;
+  if(run?.phase!=='playing' || !player.error)return;
+  recoverStream(run);
+});
+player.addEventListener('pause',()=>{
+  if(player.paused && !player.ended && !player.error && playback?.phase==='playing')pauseRadio();
+});
+player.addEventListener('ended',()=>{
+  const run=playback;
+  if(run?.phase!=='playing')return;
+  recoverStream(run);
+});
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-tabs();render();
+tabs();render();refreshOnReturn();
 </script>
 </body></html>

@@ -80,3 +80,38 @@ function createLinkCatalog({getIds,onUpdated}){
   }
   return {cached,refresh};
 }
+
+const SAVED_DIRECTORY_LIMIT=80;
+const DIRECTORY_CATEGORIES=new Set(['talk','music','news','quran']);
+function savedDirectoryRecord(record){
+  if(!record || typeof record.id!=='string'||!/^api-[a-z0-9-]{1,60}$/i.test(record.id))return null;
+  const name=typeof record.name==='string'?record.name.trim().slice(0,80):'';
+  const category=DIRECTORY_CATEGORIES.has(record.category)?record.category:'talk';
+  if(typeof record.url!=='string'||!/^https:\/\//i.test(record.url))return null;
+  const url=safeStreamURL(record.url);
+  return name&&url?{id:record.id,name,url,category}:null;
+}
+function restoreSavedDirectory(records,favorites,recent,knownIds){
+  const selected=new Set([...favorites,...recent]);
+  const seen=new Set(knownIds);
+  const result=[];
+  for(const record of Array.isArray(records)?records.slice(0,SAVED_DIRECTORY_LIMIT):[]){
+    const entry=savedDirectoryRecord(record);
+    if(!entry||!selected.has(entry.id)||seen.has(entry.id))continue;
+    seen.add(entry.id);
+    result.push({id:entry.id,name:entry.name,category:entry.category,emoji:'📡',color:'#475569',
+      freq:'من دليل المحطات',queries:[entry.name],streams:[entry.url],status:'unknown',fromDirectory:true});
+  }
+  return result;
+}
+function directoryStoragePayload(stations,favorites,recent){
+  const result=[];
+  for(const id of new Set([...favorites,...recent])){
+    const station=stations.get(id);
+    if(!station?.fromDirectory)continue;
+    const record=savedDirectoryRecord({id,name:station.name,url:station.streams?.[0],category:station.category});
+    if(record)result.push(record);
+    if(result.length>=SAVED_DIRECTORY_LIMIT)break;
+  }
+  return result;
+}

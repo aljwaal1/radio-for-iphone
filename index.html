@@ -75,11 +75,13 @@ const cats=[['all','الكل'],['favorites','المفضلة'],['recent','است�
 const catName=Object.fromEntries(cats);
 const stations=(window.RADIO_STATIONS||[]).map(s=>({...s,status:'unknown'}));
 let active='all', playback=null, directoryLoaded=false, directoryRequest=null;
-const HISTORY_KEY='recentRadioV1', HISTORY_LIMIT=8;
-const stationById=new Map(stations.map(station=>[station.id,station]));
-let recent=[...new Set(readStorage(HISTORY_KEY,[]).filter(id=>stationById.has(id)))].slice(0,HISTORY_LIMIT);
-const recentTools=document.getElementById('recentTools'), clearRecent=document.getElementById('clearRecent');
+const HISTORY_KEY='recentRadioV1', DIRECTORY_KEY='savedRadioDirectoryV1', HISTORY_LIMIT=8;
 const fav=new Set(readStorage('favRadio',[]).filter(item=>typeof item==='string'));
+const recentIds=[...new Set(readStorage(HISTORY_KEY,[]).filter(id=>typeof id==='string'))].slice(0,HISTORY_LIMIT);
+stations.push(...restoreSavedDirectory(readStorage(DIRECTORY_KEY,[]),fav,recentIds,new Set(stations.map(s=>s.id))));
+const stationById=new Map(stations.map(station=>[station.id,station]));
+let recent=recentIds.filter(id=>stationById.has(id));
+const recentTools=document.getElementById('recentTools'), clearRecent=document.getElementById('clearRecent');
 const player=document.getElementById('player'),grid=document.getElementById('grid'),statusEl=document.getElementById('status');
 const refreshButton=document.getElementById('refreshLinks');
 const directory=createLinkCatalog({
@@ -113,8 +115,16 @@ function normalize(value){
 }
 function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);
   try{localStorage.setItem('favRadio',JSON.stringify([...fav]));}catch(_){}
+  persistSavedDirectory();
   updateBarFavorite();
   render();
+}
+function persistSavedDirectory(){
+  try{
+    const saved=directoryStoragePayload(stationById,fav,recent);
+    if(saved.length)localStorage.setItem(DIRECTORY_KEY,JSON.stringify(saved));
+    else localStorage.removeItem(DIRECTORY_KEY);
+  }catch(_){}
 }
 function persistRecent(){
   try{
@@ -129,10 +139,12 @@ function rememberPlayback(run){
   const id=run.station.id;
   recent=[id,...recent.filter(item=>item!==id)].slice(0,HISTORY_LIMIT);
   persistRecent();
+  persistSavedDirectory();
 }
 clearRecent.addEventListener('click',()=>{
   recent=[];
   const persisted=persistRecent();
+  persistSavedDirectory();
   render();
   document.querySelector('.tab.active')?.focus({preventScroll:true});
   statusEl.textContent=persisted?'مُسح سجل الاستماع من هذا الجهاز.':'مُسح سجل الجلسة؛ تعذّر تعديل نسخة التخزين المحلية.';

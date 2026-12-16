@@ -44,6 +44,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 .now span{display:block}.bar button{white-space:nowrap}.bar .bar-fav{width:44px;padding:0;flex:none;font-size:22px}.bar .bar-fav[aria-pressed=true]{background:#fef3c7;color:#854d0e}.now .source{font-size:10px;color:#99f6e4}
 @media(max-width:365px){.bar-actions{width:100%;margin-inline-start:auto}.bar .pulse{width:28px;height:28px}.now{min-width:100px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.results-count{color:#334155;font-size:.88rem;font-weight:700;margin:.5rem 0 .75rem;padding-inline:.35rem}.station-info{min-width:0}.station-info .name{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -55,7 +56,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 <nav id="tabs" class="tabs" aria-label="تصفية المحطات"></nav>
 <section class="status"><div id="status" role="status" aria-atomic="true">اختر محطة للاستماع المباشر.</div></section>
 <section id="recentTools" class="recentTools" aria-label="سجل الاستماع" hidden><span>آخر 8 محطات شغّلتها. السجل على هذا الجهاز فقط.</span><button id="clearRecent" type="button">مسح السجل</button></section>
-<p id="resultsStatus" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></p>
+<p id="resultsStatus" role="status" aria-atomic="true" class="results-count"></p>
 <main id="grid" class="grid" aria-label="المحطات الإذاعية"></main>
 <section id="bar" class="bar" aria-label="مشغّل الراديو">
   <div class="pulse" aria-hidden="true">▶</div>
@@ -150,11 +151,18 @@ clearRecent.addEventListener('click',()=>{
   document.querySelector('.tab.active')?.focus({preventScroll:true});
   statusEl.textContent=persisted?'مُسح سجل الاستماع من هذا الجهاز.':'مُسح سجل الجلسة؛ تعذّر تعديل نسخة التخزين المحلية.';
 });
+const searchTextByStation=new WeakMap();
+function stationMatchesWords(station,words){
+  if(!words.length)return true;
+  let text=searchTextByStation.get(station);
+  if(text===undefined){text=normalize([station.name,station.en,station.freq,...(station.queries||[])].join(" "));searchTextByStation.set(station,text)}
+  return words.every(word=>text.includes(word));
+}
 function filtered(){
   const query=normalize(document.getElementById('q').value).split(' ').filter(Boolean);
   const pool=active==='recent'?recent.map(id=>stationById.get(id)):stations;
-  return pool.filter(s=>(active==='all'||active==='recent'||(active==='favorites'?fav.has(s.id):active==='api'?s.fromDirectory:s.category===active)) &&
-    query.every(word=>normalize([s.name,s.en,s.freq,...(s.queries||[])].join(' ')).includes(word)));
+  return pool.filter(s=>s&&(active==='all'||active==='recent'||(active==='favorites'?fav.has(s.id):active==='api'?s.fromDirectory:s.category===active)) &&
+    stationMatchesWords(s,query));
 }
 async function loadJordanDirectory(){
   if(directoryLoaded||directoryRequest)return;

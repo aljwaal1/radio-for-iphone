@@ -55,7 +55,8 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 <nav id="tabs" class="tabs" aria-label="تصفية المحطات"></nav>
 <section class="status"><div id="status" role="status" aria-atomic="true">اختر محطة للاستماع المباشر.</div></section>
 <section id="recentTools" class="recentTools" aria-label="سجل الاستماع" hidden><span>آخر 8 محطات شغّلتها. السجل على هذا الجهاز فقط.</span><button id="clearRecent" type="button">مسح السجل</button></section>
-<main id="grid" class="grid"></main>
+<p id="resultsStatus" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"></p>
+<main id="grid" class="grid" aria-label="المحطات الإذاعية"></main>
 <section id="bar" class="bar" aria-label="مشغّل الراديو">
   <div class="pulse" aria-hidden="true">▶</div>
   <div class="now"><b id="nowName">—</b><span id="nowMeta" dir="auto">بث مباشر</span><span id="nowSource" class="source"></span></div>
@@ -202,6 +203,9 @@ function render(){
   const current=document.activeElement;
   const focusId=current?.dataset.station,focusRole=current?.className;
   const arr=filtered();
+  const resultsStatus=document.getElementById("resultsStatus");
+  const summary=arr.length?`عدد المحطات: ${arr.length}`:"لا توجد محطات مطابقة.";
+  if(resultsStatus.textContent!==summary)resultsStatus.textContent=summary;
   recentTools.hidden=active!=='recent';
   clearRecent.disabled=!recent.length;
   grid.replaceChildren();

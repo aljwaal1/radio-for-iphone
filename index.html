@@ -44,7 +44,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 .now span{display:block}.bar button{white-space:nowrap}.bar .bar-fav{width:44px;padding:0;flex:none;font-size:22px}.bar .bar-fav[aria-pressed=true]{background:#fef3c7;color:#854d0e}.now .source{font-size:10px;color:#99f6e4}
 @media(max-width:365px){.bar-actions{width:100%;margin-inline-start:auto}.bar .pulse{width:28px;height:28px}.now{min-width:100px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-.results-count{color:#334155;font-size:.88rem;font-weight:700;margin:.5rem 0 .75rem;padding-inline:.35rem}.station-info{min-width:0}.station-info .name{overflow-wrap:anywhere}
+.sleep-tools{margin:0 auto .6rem;max-width:796px;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.5rem .75rem;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px}.sleep-tools[hidden]{display:none}.sleep-tools select{max-width:100%;min-height:44px;padding:.25rem;font:inherit}.sleep-tools output{min-width:3.2em;font-variant-numeric:tabular-nums;color:#0f766e}.results-count{color:#334155;font-size:.88rem;font-weight:700;margin:.5rem 0 .75rem;padding-inline:.35rem}.station-info{min-width:0}.station-info .name{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -55,6 +55,11 @@ header{padding-top:calc(22px + env(safe-area-inset-top,0px))}
 </header>
 <nav id="tabs" class="tabs" aria-label="تصفية المحطات"></nav>
 <section class="status"><div id="status" role="status" aria-atomic="true">اختر محطة للاستماع المباشر.</div></section>
+<section id="sleepTools" class="sleep-tools" aria-label="مؤقت النوم" hidden>
+  <label for="sleepMinutes">إيقاف البث تلقائيًا</label>
+  <select id="sleepMinutes"><option value="0">متوقف</option><option value="15">بعد 15 دقيقة</option><option value="30">بعد 30 دقيقة</option><option value="60">بعد 60 دقيقة</option></select>
+  <output id="sleepRemaining" role="timer" aria-label="الوقت المتبقي" dir="ltr"></output>
+</section>
 <section id="recentTools" class="recentTools" aria-label="سجل الاستماع" hidden><span>آخر 8 محطات شغّلتها. السجل على هذا الجهاز فقط.</span><button id="clearRecent" type="button">مسح السجل</button></section>
 <p id="resultsStatus" role="status" aria-atomic="true" class="results-count"></p>
 <main id="grid" class="grid" aria-label="المحطات الإذاعية"></main>
@@ -273,6 +278,36 @@ window.addEventListener('online',()=>{if(document.visibilityState==='visible')vo
 const bar=document.getElementById('bar'), togglePlayback=document.getElementById('togglePlayback');
 const stopPlayback=document.getElementById('stopPlayback');
 const nowFavorite=document.getElementById('nowFavorite');
+const sleepTools=document.getElementById('sleepTools');
+const sleepMinutes=document.getElementById('sleepMinutes');
+const sleepRemaining=document.getElementById('sleepRemaining');
+let sleepDeadline=0,sleepTicker=null;
+function clearSleep(){
+  clearInterval(sleepTicker);sleepTicker=null;sleepDeadline=0;
+  sleepMinutes.value='0';sleepRemaining.textContent='';
+}
+function checkSleep(){
+  if(!sleepDeadline)return false;
+  const seconds=Math.ceil((sleepDeadline-Date.now())/1000);
+  if(seconds<=0){
+    endPlayback('انتهى مؤقت النوم وتوقف البث.');
+    return true;
+  }
+  sleepRemaining.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  return false;
+}
+sleepMinutes.addEventListener('change',()=>{
+  const minutes=Number(sleepMinutes.value);
+  if(!playback||![15,30,60].includes(minutes)){clearSleep();return;}
+  clearInterval(sleepTicker);
+  sleepDeadline=Date.now()+minutes*60000;
+  sleepTicker=setInterval(checkSleep,1000);
+  checkSleep();
+});
+window.addEventListener('pageshow',checkSleep);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&!checkSleep()&&navigator.onLine)retryWhenOnline();
+});
 function updateBarFavorite(){
   const saved=Boolean(playback&&fav.has(playback.station.id));
   nowFavorite.textContent=saved?'★':'☆';
@@ -306,10 +341,35 @@ function armBufferRecovery(run){
   },9000);
 }
 function recoverStream(run){
+  if(!navigator.onLine){waitForNetwork(run);return;}
   clearBuffering(run);
   run.phase='loading';
   void tryNext(run);
 }
+function waitForNetwork(run){
+  if(playback!==run||run.networkRetry)return;
+  clearBuffering(run);
+  run.controller.abort();
+  run.controller=new AbortController();
+  run.phase='loading';
+  run.networkRetry=true;
+  run.attempt++;
+  player.pause();
+  updatePlayer('انقطع الاتصال. سنحاول متابعة '+run.station.name+' عند عودة الإنترنت.');
+}
+function retryWhenOnline(){
+  if(checkSleep()||document.visibilityState!=='visible')return;
+  const run=playback;
+  if(!run?.networkRetry||!navigator.onLine)return;
+  run.networkRetry=false;
+  run.next=0;run.lookedUp=false;
+  void tryNext(run);
+}
+window.addEventListener('offline',()=>{
+  const run=playback;
+  if(run&&(run.phase==='playing'||run.phase==='loading'))waitForNetwork(run);
+});
+window.addEventListener('online',retryWhenOnline);
 player.addEventListener('waiting',()=>{
   const run=playback;
   if(run?.phase!=='playing'||run.buffering||player.paused)return;
@@ -338,6 +398,7 @@ function updatePlayer(message){
   const run=playback;
   const phase=run?.phase;
   bar.classList.toggle('show',Boolean(run));
+  sleepTools.hidden=!run;
   updateBarFavorite();
   if(run){
     document.getElementById('nowName').textContent=run.station.name;
@@ -358,6 +419,7 @@ function endPlayback(message){
   const old=playback;
   const focusWasInBar=bar.contains(document.activeElement);
   playback=null;
+  clearSleep();
   old?.controller.abort();
   clearBuffering(old);
   player.pause();
@@ -390,12 +452,14 @@ function play(id){
   void tryNext(run);
 }
 async function tryNext(run){
-  if(playback!==run)return;
+  if(playback!==run||run.networkRetry||checkSleep())return;
+  if(!navigator.onLine){waitForNetwork(run);return;}
   prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   if(run.next>=run.streams.length && !run.lookedUp){
     run.lookedUp=true;
-    const urls=await findAlternatives(run.station,run.controller.signal);
-    if(playback!==run)return;
+    const controller=run.controller;
+    const urls=await findAlternatives(run.station,controller.signal);
+    if(playback!==run||run.controller!==controller||run.networkRetry||checkSleep())return;
     run.streams.push(...urls.filter(url=>!run.streams.includes(url)));
     prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   }
@@ -416,6 +480,8 @@ async function tryNext(run){
   await resumeStream(run);
 }
 async function resumeStream(run){
+  if(checkSleep())return;
+  if(!navigator.onLine){waitForNetwork(run);return;}
   const attempt=++run.attempt;
   run.phase='loading';
   updatePlayer('جارٍ الاتصال بـ '+run.station.name+'…');

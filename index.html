@@ -344,6 +344,13 @@ function recoverStream(run){
   if(!navigator.onLine){waitForNetwork(run);return;}
   clearBuffering(run);
   run.phase='loading';
+  if(!run.retriedCurrentStream&&player.hasAttribute('src')){
+    // Give a previously playing stream one fresh connection before advancing.
+    run.retriedCurrentStream=true;
+    player.load();
+    void resumeStream(run);
+    return;
+  }
   void tryNext(run);
 }
 function waitForNetwork(run){
@@ -362,7 +369,7 @@ function retryWhenOnline(){
   const run=playback;
   if(!run?.networkRetry||!navigator.onLine)return;
   run.networkRetry=false;
-  run.next=0;run.lookedUp=false;
+  run.next=0;run.lookedUp=false;run.retriedCurrentStream=false;
   void tryNext(run);
 }
 window.addEventListener('offline',()=>{
@@ -443,7 +450,7 @@ function play(id){
   playback?.controller.abort();
   clearBuffering(playback);
   const run=playback={station:s,phase:'loading',controller:new AbortController(),
-    streams:[...new Set([links[s.id]?.url,...(s.streams||[])].map(safeStreamURL).filter(Boolean))],next:0,lookedUp:false,attempt:0,hasOpened:false};
+    streams:[...new Set([links[s.id]?.url,...(s.streams||[])].map(safeStreamURL).filter(Boolean))],next:0,lookedUp:false,attempt:0,hasOpened:false,retriedCurrentStream:false};
   player.pause();
   player.removeAttribute('src');
   player.load();
@@ -565,7 +572,7 @@ player.addEventListener('pause',()=>{
 });
 player.addEventListener('ended',()=>{
   const run=playback;
-  if(run?.phase!=='playing')return;
+  if(run?.phase!=='playing'||!player.ended)return;
   recoverStream(run);
 });
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}

@@ -1,0 +1,2 @@
+body.explapp-shell{padding-block-start:0}.explapp-shell .grid{flex:initial;width:100%}.explapp-shell .search input{font-size:16px;color:inherit}
+@media(prefers-color-scheme:dark){body.explapp-shell{background:var(--x-bg);color:var(--x-text)}.explapp-shell :is(.search,.recentTools,.status div,.card,.tab,.recentTools button){background:var(--x-paper);color:var(--x-text);border-color:var(--x-line)}.explapp-shell :is(.sub,.empty,.meta){color:#c3d3e9}.explapp-shell .tab.active{background:var(--x-accent);color:var(--x-bg)}.explapp-shell .card.playing{border-color:var(--x-accent)}}

@@ -417,11 +417,12 @@ function updatePlayer(message){
       run.buffering?'جارٍ استعادة الصوت':{loading:'جارٍ الاتصال',playing:'بث مباشر',paused:'متوقف مؤقتًا',failed:'البث غير متاح'}[phase]]
       .filter(Boolean).join(' · ');
     togglePlayback.hidden=phase==='loading'&&!run.hasOpened;
-    togglePlayback.setAttribute('aria-disabled',String(phase==='loading'));
-    togglePlayback.textContent={loading:'جارٍ الاتصال',paused:'استئناف',playing:'إيقاف مؤقت',failed:'إعادة المحاولة'}[phase];
+    togglePlayback.setAttribute('aria-disabled',String(phase==='loading'&&!run.hasOpened));
+    togglePlayback.textContent={loading:run.hasOpened?'إيقاف مؤقت':'جارٍ الاتصال',paused:'استئناف',playing:'إيقاف مؤقت',failed:'إعادة المحاولة'}[phase];
     stopPlayback.textContent=phase==='loading'?'إلغاء':'إيقاف';
   }
-  updateMediaSession(phase==='playing'?'playing':phase==='paused'?'paused':'none');
+  // A reconnecting playback intent still accepts the lock-screen Pause action.
+  updateMediaSession(phase==='playing'||(phase==='loading'&&run.hasOpened)?'playing':phase==='paused'?'paused':'none');
   render();
 }
 function endPlayback(message){
@@ -461,14 +462,14 @@ function play(id){
   void tryNext(run);
 }
 async function tryNext(run){
-  if(playback!==run||run.networkRetry||checkSleep())return;
+  if(playback!==run||run.phase!=='loading'||run.networkRetry||checkSleep())return;
   if(!navigator.onLine){waitForNetwork(run);return;}
   prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   if(run.next>=run.streams.length && !run.lookedUp){
     run.lookedUp=true;
     const controller=run.controller;
     const urls=await findAlternatives(run.station,controller.signal);
-    if(playback!==run||run.controller!==controller||run.networkRetry||checkSleep())return;
+    if(playback!==run||run.phase!=='loading'||run.controller!==controller||run.networkRetry||checkSleep())return;
     run.streams.push(...urls.filter(url=>!run.streams.includes(url)));
     prioritizeVerifiedStream(run.streams,run.next,links[run.station.id]?.url);
   }
@@ -543,15 +544,31 @@ async function findAlternatives(s,signal){
 }
 function pauseRadio(){
   const run=playback;
-  if(run?.phase!=='playing')return;
+  if(!run||(run.phase!=='playing'&&!(run.phase==='loading'&&run.hasOpened)))return;
+  if(checkSleep())return;
   clearBuffering(run);
+  if(run.phase==='loading'){
+    run.resumeFromReconnect=true;
+    run.networkRetry=false;
+    run.controller.abort();
+    run.controller=new AbortController();
+  }
   run.phase='paused';
   run.attempt++;
   player.pause();
   updatePlayer('تم إيقاف '+run.station.name+' مؤقتًا.');
 }
 function resumeRadio(){
-  if(playback?.phase==='paused')void resumeStream(playback);
+  const run=playback;
+  if(run?.phase!=='paused'||checkSleep())return;
+  if(run.resumeFromReconnect){
+    run.resumeFromReconnect=false;
+    run.phase='loading';
+    run.next=0;run.lookedUp=false;run.retriedCurrentStream=false;
+    void tryNext(run);
+    return;
+  }
+  void resumeStream(run);
 }
 togglePlayback.addEventListener('click',()=>{
   if(playback?.phase==='failed')play(playback.station.id);

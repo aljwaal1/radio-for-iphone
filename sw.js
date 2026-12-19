@@ -1,5 +1,5 @@
 const PREFIX='radio-jordan-pro-';
-const CACHE=PREFIX+'shell-v13-ios-foundation';
+const CACHE=PREFIX+'shell-v14-pause-reconnect';
 const ASSETS=['./','./index.html','./explapp-base.v1.css','./explapp-ios.v1.css','./stations.js','./catalog.js','./manifest.json','./icon-192.svg','./icon-512.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));
